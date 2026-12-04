@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTK Marketplace sketch</title>
+<script>try { var t = localStorage.getItem("sketch-theme"); document.documentElement.dataset.theme = t === "light" || t === "dark" ? t : "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root {
+  --bg: #0e1319; --bg-2: #151b23; --text: #e8ecf1; --text-2: #97a3b1;
+  --line: #252e3a; --line-strong: #3b4757;
+  --accent: #3366ff; --accent-hover: #2952cc; --accent-text: #7ea2ff; --ok: #4cc38a;
+  --dot: #ffffff; --attr-bg: rgba(14, 19, 25, .85);
+  --font: "Inter", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 40px; --s6: 48px;
+  --r: 4px;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #ffffff; --bg-2: #f5f6f8; --text: #242424; --text-2: #5c5f66;
+  --line: #e1e3e8; --line-strong: #b8bdc7;
+  --accent-text: #3366ff; --ok: #17743f;
+  --dot: #242424; --attr-bg: rgba(255, 255, 255, .85);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.5 var(--font); }
+h1, h2, h3 { font-weight: 500; margin: 0; line-height: 1.25; }
+h1 { font-size: 32px; }
+h2 { font-size: 20px; }
+p { margin: 0; }
+a { color: var(--accent-text); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+h1:focus { outline: none; }
+[hidden] { display: none !important; }
+i.fa-solid, i.fa-regular { font-size: 14px; }
+
+/* Sketch toolbar (not part of the site) */
+.chrome { background: var(--bg-2); border-bottom: 1px solid var(--line); }
+.chrome-in { max-width: 1280px; margin: 0 auto; padding: var(--s1) var(--s3) var(--s2); }
+.chrome-row { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.steps { display: flex; gap: var(--s1); list-style: none; padding: 0; margin: 0; flex-wrap: wrap; }
+.step { display: flex; align-items: center; gap: var(--s1); min-height: 40px; padding: 0 var(--s2); border: 1px solid var(--line-strong); border-radius: var(--r); color: var(--text); text-decoration: none; font-size: 14px; font-weight: 500; background: var(--bg); }
+.step:hover { border-color: var(--text-2); }
+.step .n { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.step[aria-current="step"] { border-color: var(--accent-text); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-text); }
+.step[aria-current="step"] .n { color: var(--accent-text); }
+.step[aria-disabled="true"] { color: var(--text-2); background: transparent; border-style: dashed; cursor: not-allowed; }
+.chrome a.ov { font-size: 14px; }
+.chrome-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+.notes { margin: var(--s1) 0 0; font-size: 14px; color: var(--text-2); max-width: 960px; }
+.notes b { color: var(--text); font-weight: 500; }
+
+/* Site */
+.site-head { display: flex; justify-content: space-between; align-items: center; padding: 0 var(--s3); height: 56px; border-bottom: 1px solid var(--line); }
+.brand { font-size: 20px; font-weight: 500; color: var(--text); text-decoration: none; }
+.site-foot { padding: var(--s2) var(--s3); border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
+.container { max-width: 1120px; margin: 0 auto; padding: var(--s4) var(--s3) var(--s6); }
+
+/* Controls */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s1); min-height: 40px; padding: 0 var(--s2); border: 1px solid transparent; border-radius: var(--r); font: 500 16px/1 var(--font); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary { background: var(--bg); color: var(--text); border-color: var(--line-strong); }
+.btn-secondary:hover { border-color: var(--text-2); }
+.btn-lg { min-height: 48px; padding: 0 var(--s3); }
+.btn-sm { min-height: 32px; padding: 0 var(--s1); font-size: 14px; }
+.btn-link { background: none; border: 0; color: var(--accent-text); padding: 0; min-height: 40px; text-decoration: underline; text-underline-offset: 3px; }
+.icon-btn { flex: none; width: 40px; height: 40px; display: inline-grid; place-items: center; background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--r); color: var(--text); cursor: pointer; }
+.icon-btn:hover { border-color: var(--text-2); }
+input[type="text"], input[type="email"] { width: 100%; height: 40px; padding: 0 var(--s2); border: 1px solid var(--line-strong); border-radius: var(--r); font: inherit; color: var(--text); background: var(--bg-2); }
+input.lg { height: 48px; }
+label { font-size: 14px; font-weight: 500; }
+.field { display: grid; gap: var(--s1); margin-bottom: var(--s3); }
+.ok { color: var(--ok); display: inline-flex; align-items: center; gap: var(--s1); }
+.bad { color: var(--text-2); display: inline-flex; align-items: center; gap: var(--s1); }
+.muted { color: var(--text-2); }
+
+/* Maps (Leaflet) */
+.leaflet-container { font-family: var(--font); background: var(--bg); }
+.leaflet-bar { border: 1px solid var(--line-strong) !important; box-shadow: none !important; }
+.leaflet-bar a { background-color: var(--bg-2); color: var(--text); border-bottom-color: var(--line-strong); }
+.leaflet-bar a:hover { background-color: var(--line); color: var(--text); }
+.leaflet-bar a.leaflet-disabled { background-color: var(--bg); color: var(--text-2); }
+.leaflet-container .leaflet-control-attribution { background: var(--attr-bg); color: var(--text-2); }
+.leaflet-container .leaflet-control-attribution a { color: var(--accent-text); }
+.leaflet-container path.leaflet-interactive:focus { outline: none; }
+.leaflet-tooltip.pin { background: var(--bg); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--r); box-shadow: none; padding: 4px var(--s1); font: 500 14px/1.3 var(--font); }
+.leaflet-tooltip.pin::before { display: none; }
+.map-lowzoom .leaflet-tooltip.pinlabel { display: none; }
+.map-legend { color: var(--text); background: var(--bg); border: 1px solid var(--line-strong); border-radius: var(--r); padding: var(--s1) var(--s2); font-size: 14px; display: grid; gap: 4px; }
+.map-legend div { display: flex; align-items: center; gap: var(--s1); }
+.map-legend .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--dot); border: 2px solid var(--bg); box-shadow: 0 0 0 1px var(--line-strong); margin: 0 10px; flex: none; }
+.map-fallback { display: grid; place-items: center; height: 100%; min-height: 240px; padding: var(--s3); text-align: center; color: var(--text-2); background: var(--bg-2); }
+
+/* Search: map beside the search */
+.hero { display: grid; grid-template-columns: minmax(320px, 480px) 1fr; min-height: max(520px, calc(100vh - 200px)); }
+.hero-text { display: grid; align-content: center; gap: var(--s3); padding: var(--s6) var(--s5); }
+.hero-text h1 { font-size: 40px; }
+.hero-map { border-left: 1px solid var(--line); min-height: 360px; }
+.hero-map #map-hero { height: 100%; min-height: 360px; cursor: default; }
+.search-row { display: flex; gap: var(--s1); margin-top: var(--s1); }
+.search-row input { flex: 1; min-width: 0; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; min-height: 0; } .hero-text { padding: var(--s4) var(--s3); } .hero-map { border-left: 0; border-top: 1px solid var(--line); height: 360px; } }
+
+/* Map screen: map with a panel that opens on the right */
+.mapview { position: relative; height: max(560px, calc(100vh - 200px)); overflow: hidden; }
+#map-region { height: 100%; }
+.side { position: absolute; z-index: 1000; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: var(--bg); border-left: 1px solid var(--line-strong); overflow-y: auto; transition: transform .18s ease-out, visibility 0s; }
+.side[data-open="false"] { transform: translateX(100%); visibility: hidden; transition: transform .18s ease-out, visibility 0s .18s; }
+@media (prefers-reduced-motion: reduce) { .side, .side[data-open="false"] { transition: none; } }
+.side-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s2); padding: var(--s3) var(--s3) var(--s2); border-bottom: 1px solid var(--line); }
+.side-head h1 { font-size: 24px; }
+.side-head .meta { margin-top: var(--s1); font-size: 14px; color: var(--text-2); }
+.side .hint { padding: var(--s2) var(--s3); font-size: 14px; color: var(--text-2); }
+.reopen { position: absolute; z-index: 900; top: var(--s2); right: var(--s2); }
+.nets { list-style: none; margin: 0; padding: 0; }
+.grp-head { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s2); padding: var(--s2) var(--s3); background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.grp-h { margin: 0; font-size: 14px; font-weight: 600; }
+.grp-c { font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.grp-d { grid-column: 1 / -1; font-size: 14px; color: var(--text-2); }
+.nets .net + .net { border-top: 1px solid var(--line); }
+.net { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: var(--s2); row-gap: 2px; padding: var(--s2) var(--s3); }
+.net:hover, .net.on { background: var(--bg-2); }
+.grp-buy .net { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.grp-buy .net:hover, .grp-buy .net.on { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.net .shape { grid-column: 1; grid-row: 1 / span 3; width: 48px; height: 48px; }
+.net .name { grid-column: 2; font-weight: 500; font-size: 18px; line-height: 1.3; color: var(--text); text-decoration: none; }
+.net .name:hover { color: var(--accent-text); text-decoration: underline; }
+.net .price { grid-column: 3; grid-row: 1 / span 2; text-align: right; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.net .price b { display: block; font-size: 20px; font-weight: 500; }
+.net .price small { font-size: 13px; color: var(--text-2); }
+.net .sub, .net .spec { grid-column: 2; font-size: 14px; color: var(--text-2); }
+.net .act { grid-column: 3; grid-row: 3; align-self: end; justify-self: end; margin-top: var(--s1); }
+.net .act .btn { width: 128px; }
+.net .name i { margin-left: 6px; font-size: 14px; color: var(--text-2); }
+.net .name:hover i, .net .name:focus-visible i { color: var(--accent-text); }
+@media (max-width: 560px) { .net .act { grid-column: 2 / -1; grid-row: auto; justify-self: stretch; } .net .act .btn { width: 100%; } }
+.btn-quiet { color: var(--text-2); }
+.live { min-height: 24px; padding: var(--s2) var(--s3); font-size: 14px; color: var(--text-2); }
+@media (max-width: 900px) {
+  .mapview { height: 640px; }
+  .side { top: auto; width: 100%; max-height: 50%; border-left: 0; border-top: 1px solid var(--line-strong); }
+  .side[data-open="false"] { transform: translateY(100%); }
+}
+
+/* Detail pages */
+.head { margin-bottom: var(--s3); }
+.head .meta { margin-top: var(--s1); color: var(--text-2); }
+.two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--s4); align-items: start; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+.back { display: inline-flex; align-items: center; gap: var(--s1); margin-bottom: var(--s2); font-size: 14px; }
+.panel { border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3); display: grid; gap: var(--s2); }
+.price-lg { font-size: 32px; font-weight: 500; line-height: 1.2; }
+.price-lg small { font-size: 16px; font-weight: 400; color: var(--text-2); }
+.facts { display: grid; grid-template-columns: 160px 1fr; margin: var(--s2) 0 0; }
+.facts dt, .facts dd { margin: 0; padding: var(--s1) 0; border-bottom: 1px solid var(--line); }
+.facts dt { color: var(--text-2); }
+.section { margin-top: var(--s4); }
+.section > h2 { margin-bottom: var(--s2); }
+.map-small { height: 320px; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.lines { display: grid; gap: var(--s1); margin: 0; padding: 0; list-style: none; }
+.lines li { display: flex; justify-content: space-between; gap: var(--s2); }
+.lines .total { border-top: 1px solid var(--line); padding-top: var(--s1); font-weight: 500; }
+.card-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s2); }
+fieldset { border: 0; padding: 0; margin: 0 0 var(--s2); }
+legend { font-size: 14px; font-weight: 500; padding: 0; margin-bottom: var(--s1); }
+.sr { position: absolute; left: -9999px; }
+
+/* Map / list switch and the list view */
+.view-toggle { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--bg); }
+.view-toggle button { white-space: nowrap; display: inline-flex; align-items: center; gap: var(--s1); min-height: 36px; padding: 0 var(--s2); background: transparent; border: 0; border-radius: 2px; color: var(--text-2); font: 500 14px/1 var(--font); cursor: pointer; }
+.view-toggle button:hover { color: var(--text); }
+.view-toggle button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.mapview .view-toggle { position: absolute; z-index: 900; top: var(--s2); left: 50%; transform: translateX(-50%); }
+.listview { max-width: 1120px; margin: 0 auto; padding: var(--s4) var(--s3) var(--s6); }
+.lv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s2); margin-bottom: var(--s3); }
+.lv-head .meta { margin-top: var(--s1); color: var(--text-2); }
+.lv-tools { display: grid; gap: var(--s2); margin-bottom: var(--s2); }
+.lv-search { position: relative; max-width: 480px; }
+.lv-search i { position: absolute; left: var(--s2); top: 50%; transform: translateY(-50%); color: var(--text-2); pointer-events: none; }
+.lv-search input { padding-left: 40px; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; }
+.chip { display: inline-flex; gap: var(--s1); align-items: center; min-height: 32px; padding: 0 var(--s2); border: 1px solid var(--line-strong); border-radius: var(--r); background: transparent; color: var(--text); font: 400 14px/1 var(--font); cursor: pointer; }
+.chip span { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.chip:hover { border-color: var(--text-2); }
+.chip[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent-text); }
+.listview .grp { margin-top: var(--s3); }
+.listview .nets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr)); }
+.listview .net { border-bottom: 1px solid var(--line); }
+.listview .nets .net + .net { border-top: 0; }
+.empty { margin: var(--s4) 0; color: var(--text-2); }
+@media (max-width: 720px) { .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--s1); } .chip { flex: none; } .lv-head { flex-wrap: wrap; } }
+
+/* Option 2: cards beside the map */
+.opt-switch { display: inline-flex; align-items: center; gap: var(--s1); font-size: 14px; color: var(--text-2); }
+.opt-switch[hidden] { display: none; }
+.view-toggle.sm button { min-height: 28px; padding: 0 var(--s2); }
+.o2 { display: flex; flex-direction: column; height: max(560px, calc(100vh - 200px)); }
+.o2-bar { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); min-width: 0; }
+.o2-bar .lv-search { flex: 0 0 280px; }
+.o2-bar .chips { flex: 1; min-width: 0; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+.o2-bar .chip { flex: none; }
+.o2-bar .btn-link { flex: none; min-height: 32px; font-size: 14px; }
+.o2-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.o2-list { overflow-y: auto; padding: 0 var(--s3) var(--s4); }
+.o2-head { display: flex; align-items: baseline; gap: var(--s2); padding: var(--s3) 0 var(--s1); }
+.o2-head h1 { font-size: 24px; }
+.o2-head .meta { color: var(--text-2); }
+.o2-map { border-left: 1px solid var(--line); min-width: 0; }
+.o2-map #map-region { height: 100%; }
+.o2-list .grp { margin-top: var(--s2); }
+.o2-list .grp-head { border: 1px solid var(--line); border-radius: var(--r) var(--r) 0 0; border-bottom: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: var(--s2); list-style: none; margin: 0; padding: var(--s2); border: 1px solid var(--line); border-radius: 0 0 var(--r) var(--r); }
+.card2 { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; display: flex; flex-direction: column; background: var(--bg); }
+.card2:hover, .card2.on { border-color: var(--line-strong); background: var(--bg-2); }
+.grp-buy .card2 { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.thumb { position: relative; height: 112px; display: grid; place-items: center; background: var(--bg-2); }
+.grp-buy .thumb { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.thumb svg { width: 88px; height: 88px; }
+.thumb .ctry { position: absolute; left: var(--s1); top: var(--s1); font-size: 13px; color: var(--text-2); }
+.cbody { padding: var(--s2); display: grid; gap: 4px; flex: 1; align-content: start; }
+.crow { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s1); }
+.card2 .name { font-weight: 500; font-size: 18px; line-height: 1.3; color: var(--text); text-decoration: none; }
+.card2 .name:hover { color: var(--accent-text); text-decoration: underline; }
+.card2 .name i { margin-left: 6px; font-size: 14px; color: var(--text-2); }
+.card2 .price { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card2 .price b { font-size: 18px; font-weight: 500; }
+.card2 .price small { font-size: 13px; color: var(--text-2); margin-left: 4px; }
+.card2 .sub, .card2 .spec { font-size: 14px; color: var(--text-2); }
+.card2 .act { margin-top: var(--s1); }
+.card2 .act .btn { width: 100%; }
+.pin2 { background: none; border: 0; }
+.pin2 span { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); min-width: 28px; height: 24px; padding: 0 var(--s1); display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line-strong); font: 500 13px/1 var(--font); font-variant-numeric: tabular-nums; cursor: pointer; }
+.pin2 span.buy { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pin2 span.on { outline: 2px solid var(--accent-text); outline-offset: 1px; z-index: 10; }
+@media (max-width: 900px) {
+  .o2 { height: auto; }
+  .o2-bar { flex-wrap: wrap; }
+  .o2-bar .lv-search { flex: 1 1 100%; }
+  .o2-main { display: flex; flex-direction: column; }
+  .o2-map { order: -1; height: 320px; border-left: 0; border-bottom: 1px solid var(--line); }
+  .o2-list { overflow: visible; }
+}
+
+/* Landing, mocked payment, done */
+select { width: 100%; height: 40px; padding: 0 var(--s2); border: 1px solid var(--line-strong); border-radius: var(--r); font: inherit; color: var(--text); background: var(--bg-2); }
+select.lg { height: 48px; }
+.search-row select { flex: 1; min-width: 0; }
+.cl-h { font-size: 16px; }
+.countries { list-style: none; margin: var(--s1) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px var(--s2); }
+.countries a { font-size: 14px; }
+.countries span { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.glopos-note { font-size: 14px; color: var(--text-2); max-width: 480px; }
+.stripe { border: 1px dashed var(--line-strong); border-radius: var(--r); padding: var(--s3); display: grid; gap: var(--s2); margin-bottom: var(--s2); }
+.stripe-tag { font-size: 14px; font-weight: 500; }
+.stripe-lines { display: grid; gap: var(--s1); }
+.stripe-lines span { height: 40px; border-radius: var(--r); background: var(--bg-2); }
+.stripe-lines span:last-child { width: 60%; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); margin-top: var(--s2); }
+
+/* Plan, payment, done */
+.wiz { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); list-style: none; padding: 0; margin: 0 0 var(--s3); font-size: 14px; color: var(--text-2); }
+.wiz li { display: flex; align-items: center; gap: var(--s1); }
+.wiz .n { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line-strong); display: inline-grid; place-items: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+.wiz li[aria-current="step"] { color: var(--text); font-weight: 500; }
+.wiz li[aria-current="step"] .n { background: var(--accent); border-color: var(--accent); color: #fff; }
+.wiz li.done { color: var(--text); }
+.wiz li.done i { color: var(--ok); }
+.lead { margin-top: var(--s1); max-width: 640px; color: var(--text-2); }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--s3); max-width: 1000px; }
+.plan { border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3); display: grid; gap: var(--s2); align-content: start; }
+.plan h2 { font-size: 18px; }
+.amt b { font-size: 36px; font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.amt span { margin-left: var(--s1); font-size: 14px; color: var(--text-2); }
+.plan .bal, .inc { font-size: 14px; color: var(--text-2); }
+.incl { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.incl li { display: flex; gap: var(--s1); align-items: baseline; }
+.incl i { color: var(--ok); }
+.sumlist { margin: 0; display: grid; gap: var(--s1); }
+.sumlist div { display: flex; justify-content: space-between; gap: var(--s2); }
+.sumlist dt { color: var(--text-2); }
+.sumlist dd { margin: 0; text-align: right; }
+.total { display: flex; justify-content: space-between; gap: var(--s2); border-top: 1px solid var(--line); padding-top: var(--s2); font-weight: 500; }
+.small { font-size: 14px; }
+.term { border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3); margin-bottom: var(--s4); display: grid; gap: var(--s2); }
+.term h2 { font-size: 24px; }
+.term-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--s2) var(--s3); margin: 0; }
+.term-dl dt { font-size: 14px; color: var(--text-2); }
+.term-dl dd { margin: 0; }
+
+/* Credentials */
+.creds { margin: var(--s2) 0 0; border-top: 1px solid var(--line); }
+.cred { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; gap: var(--s2); align-items: center; padding: var(--s1) 0; border-bottom: 1px solid var(--line); }
+.cred dt { color: var(--text-2); }
+.cred dd { margin: 0; font-family: var(--mono); overflow-wrap: anywhere; }
+.cred .btns { display: flex; gap: var(--s1); }
+@media (max-width: 720px) { .cred { grid-template-columns: 1fr auto; } .cred dt { grid-column: 1 / -1; } .facts { grid-template-columns: 1fr; } .facts dt { border-bottom: 0; padding-bottom: 0; } .card-row { grid-template-columns: 1fr; } }
+.seg { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s1); }
+.seg label { font-size: 16px; font-weight: 400; display: inline-flex; align-items: center; gap: var(--s1); min-height: 40px; }
+.seg input { width: 16px; height: 16px; accent-color: var(--accent); }
+ol.how { margin: var(--s1) 0 0; padding-left: var(--s3); display: grid; gap: var(--s1); }
+.status { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header class="chrome">
+  <div class="chrome-in">
+    <div class="chrome-row">
+      <nav aria-label="Sketch steps"><ol class="steps" id="steps"></ol></nav>
+      <div class="chrome-actions">
+        <div class="opt-switch" id="layout-switch" hidden><span>Layout</span>
+          <div class="view-toggle sm" role="group" aria-label="Browse layout"><button type="button" data-layout="1" aria-pressed="true">Option 1</button><button type="button" data-layout="2" aria-pressed="false">Option 2</button></div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="theme-btn" type="button" data-action="toggle-theme"></button>
+        <a class="ov" href="overview.html">Back to overview</a>
+      </div>
+    </div>
+    <p class="notes" id="notes"></p>
+  </div>
+</header>
+
+<div class="site">
+  <header class="site-head"><a class="brand" href="#search">RTK Marketplace</a></header>
+  <main id="screen"><noscript>This sketch needs JavaScript.</noscript></main>
+  <footer class="site-foot">Powered by <a href="https://www.glopos.net/" target="_blank" rel="noopener">Glopos</a></footer>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="sketch-zones.js"></script>
+<script>
+/* ---------- Dummy data ---------- */
+const LL = ring => ring.map(([x, y]) => [y, x]);                       /* [lon, lat] -> [lat, lon] */
+const Z = key => ZONE_RINGS[key].map(LL);                              /* a country: one or more rings */
+const COUNTRY = { AUT: "Austria", DEU: "Germany", CZE: "Czechia", SVK: "Slovakia", SVN: "Slovenia", POL: "Poland", LTU: "Lithuania", LUX: "Luxembourg", NOR: "Norway", TUR: "Türkiye", FRA: "France", NLD: "Netherlands", GBR: "United Kingdom", ARG: "Argentina", ZAF: "South Africa", IND: "India", MAR: "Morocco", CAN: "Canada" };
+
+/* One or more networks per country. Real names come from the RTKfix list; prices, dates and the Demo networks are placeholders. */
+const NETS = {};
+const net = n => { NETS[n.id] = Object.assign({ glopos: false, checked: "1 Nov", unit: "year", type: "Not specified", services: "RTK" }, n, { zone: Z(n.zone), country: COUNTRY[n.zone] }); };
+const DEMO_OP = "Demo Provider s.r.o.";
+const P = (days, price) => ({ id: "d" + days, days, price });   /* a plan: its period comes from Glopos */
+/* Spec fields follow the RTKfix network page. Real values only where RTKfix lists them; the Demo networks use placeholders. */
+const DEMO_SPEC = { networkType: "Nearest base, VRS", constellations: "BeiDou, Galileo, GLONASS, GPS", formats: "MSM4, RTCM 3.2", apps: "Agriculture, Construction, Land surveying, Machine control" };
+const CLOUD_APPS = "Agriculture, Asset management, Autonomous driving, BIM, Construction, Drones and UAV, GIS, Land surveying, Machine control, Marine, Mining, Offshore, Robotics, Utilities";
+/* Austria */
+net({ id: "apos", zone: "AUT", name: "APOS", operator: "BEV", type: "National", services: "RTK, VRS", price: "€90", desc: "APOS (Austrian Positioning Service) is the official GNSS reference station and RTK correction network of Austria, operated by the Federal Office of Metrology and Surveying (BEV)." });
+net({ id: "eposa", zone: "AUT", name: "EPOSA", operator: "EPOSA", type: "Commercial", services: "RTK, network corrections", price: "€250", desc: "A commercial RTK correction network in Austria." });
+net({ id: "demo", zone: "AUT", name: "Demo Network", operator: DEMO_OP, glopos: true, ...DEMO_SPEC, type: "Commercial", services: "RTK, VRS", price: "€29", unit: "30 days", from: true, plans: [P(30, "€29"), P(90, "€79"), P(365, "€290")], desc: "A dummy network that shows the buying flow." });
+/* Rest of Europe */
+net({ id: "sapos", zone: "DEU", name: "SAPOS", operator: "SAPOS", price: "€120", desc: "The SAPOS correction service in Germany." });
+net({ id: "vesog", zone: "CZE", name: "VESOG", operator: "VESOG", price: "€100", desc: "A GNSS reference station network in the Czech Republic." });
+net({ id: "demo-cz", zone: "CZE", name: "Demo Czech Network", operator: DEMO_OP, glopos: true, ...DEMO_SPEC, type: "Commercial", services: "RTK, VRS", price: "€25", unit: "30 days", from: true, plans: [P(30, "€25"), P(180, "€125")], desc: "A second dummy network that shows the buying flow." });
+net({ id: "skpos", zone: "SVK", name: "SKPOS", operator: "GKU Bratislava", price: "€60", desc: "A GNSS reference station network in Slovakia, operated by GKU Bratislava." });
+net({ id: "slovenija", zone: "SVN", name: "Slovenija", operator: "Surveying and mapping institute of Slovenia", price: "€80", desc: "A GNSS reference station network in Slovenia." });
+net({ id: "agh", zone: "POL", name: "AGH Poland", operator: "AGH", price: "€50", desc: "A GNSS reference station network in Poland." });
+net({ id: "litpos", zone: "LTU", name: "Litpos Lithuania", operator: "Litpos", price: "€70", desc: "A GNSS reference station network in Lithuania." });
+net({ id: "spslux", zone: "LUX", name: "SPSLUX", operator: "SPSLUX", price: "Free", unit: "", desc: "A GNSS reference station network in Luxembourg." });
+net({ id: "satref-no", zone: "NOR", name: "SATREF Norway", operator: "Norwegian Mapping Authority", price: "€110", desc: "A GNSS reference station network in Norway." });
+net({ id: "tusaga", zone: "TUR", name: "TUSAGA-AKTIF", operator: "Not specified", price: "€60", desc: "A GNSS reference station network in Türkiye." });
+net({ id: "regina", zone: "FRA", name: "REGINA-CNES", operator: "CNES", price: "€40", desc: "A GNSS reference station network in France, operated by CNES." });
+net({ id: "nl-survey", zone: "NLD", name: "Netherlands Surveying", operator: "06-gps.nl", type: "Cloud", price: "€200", desc: "A cloud RTK network for surveying in the Netherlands.", networkType: "Nearest base, VRS", constellations: "BeiDou, Galileo, GLONASS, GPS", formats: "CMR+, MSM4, RTCM 3.2", frames: "ETRS 89", apps: CLOUD_APPS, countries: "Netherlands, Belgium, Luxembourg" });
+net({ id: "nl-agri", zone: "NLD", name: "Netherlands Agriculture", operator: "movertk.nl", type: "Cloud", price: "€180", desc: "A cloud RTK network for agriculture in the Netherlands." });
+net({ id: "uk", zone: "GBR", name: "RTKF.net UK", operator: "RTKF.net", type: "Cloud", price: "€150", desc: "A cloud RTK network in the United Kingdom.", networkType: "Nearest base, VRS", constellations: "BeiDou, Galileo, GLONASS, GPS", formats: "MSM4, RTCM 3.0, RTCM 3.2", apps: CLOUD_APPS });
+/* Beyond Europe */
+net({ id: "igna", zone: "ARG", name: "IGNA", operator: "Instituto Geográfico Nacional", type: "National", price: "Free", unit: "", desc: "The national GNSS RTK and CORS network of Argentina, operated by the Instituto Geográfico Nacional." });
+net({ id: "ramsac", zone: "ARG", name: "RAMSAC NTRIP", operator: "RAMSAC", price: "€40", desc: "A GNSS reference station network in Argentina." });
+net({ id: "trignet", zone: "ZAF", name: "Trignet SA", operator: "Trignet", price: "€90", desc: "A GNSS reference station network in South Africa." });
+net({ id: "demo-in", zone: "IND", name: "Demo India Network", operator: DEMO_OP, glopos: true, ...DEMO_SPEC, type: "Commercial", services: "RTK, VRS", price: "€19", unit: "30 days", plans: [P(30, "€19")], desc: "A dummy network that shows the buying flow." });
+net({ id: "demo-ma", zone: "MAR", name: "Demo Morocco Network", operator: "Demo Operator", type: "Commercial", price: "€150", desc: "A dummy network that shows a provider-only listing." });
+net({ id: "demo-ca", zone: "CAN", name: "Demo Canada Network", operator: DEMO_OP, glopos: true, ...DEMO_SPEC, type: "Commercial", services: "RTK, VRS", price: "€19", unit: "14 days", from: true, plans: [P(14, "€19"), P(30, "€35"), P(365, "€350")], desc: "A dummy network that shows the buying flow." });
+const ORDER = Object.keys(NETS).sort((a, b) => NETS[a].name.localeCompare(NETS[b].name));   /* alphabetical */
+const priceOf = n => n.glopos ? `${n.from ? "from " : ""}${n.price} for ${n.unit}` : n.unit ? `${n.price} / ${n.unit}` : n.price;
+const priceBig = n => n.glopos ? `${n.from ? "<small>from</small> " : ""}${n.price} <small>for ${n.unit}</small>` : n.unit ? `${n.price} <small>/ ${n.unit}</small>` : n.price;
+const priceRow = n => n.glopos ? `<b>${n.price}</b><small>${n.from ? "from · " : ""}${n.unit}</small>` : `<b>${n.price}</b>${n.unit ? `<small>/ ${n.unit}</small>` : ""}`;
+const slug = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-");
+
+const DEFAULT_COUNTRY = "Austria";
+const countrySel = c => {
+  const rings = NETS[ORDER.find(id => NETS[id].country === c)].zone;
+  const area = r => { const la = r.map(p => p[0]), lo = r.map(p => p[1]); return (Math.max(...la) - Math.min(...la)) * (Math.max(...lo) - Math.min(...lo)); };
+  const big = rings.slice().sort((a, b) => area(b) - area(a))[0];
+  const la = big.map(p => p[0]), lo = big.map(p => p[1]);
+  return { country: c, lat: (Math.min(...la) + Math.max(...la)) / 2, lng: (Math.min(...lo) + Math.max(...lo)) / 2, label: c, short: c };
+};
+const CREDS = [["Host", "ntrip.example.com"], ["Port", "2101"], ["Mountpoint", "VRS_RTCM3"], ["Username", "demo-4821"]];
+const PASSWORD = "dummy-pass-4821";
+const SETUP = {
+  emlid: ["Open Emlid Flow and connect to your receiver.", "Go to Correction input and choose NTRIP.", "Enter the host, port, mountpoint, username and password from your Glopos account.", "Tap Connect and wait for the status to change to Fix."],
+  other: ["Open the NTRIP client settings of your receiver or its app.", "Enter the host, port, mountpoint, username and password from your Glopos account.", "Save and wait for the receiver to report a fixed position."]
+};
+const D = n => `<a href="overview.html#decisions">D${n}</a>`;
+const NOTES = {
+  search: `Visitors from Google or an AI assistant skip this page and land on the map for their location (try <a href="#region/austria">opening the map for Austria</a>). ${D(6)} which countries appear here. ${D(1)} neutral tone, with Glopos mentioned and linked (agreed).`,
+  region: `Map is the default; List has search and country filters. Providers are grouped by type: Glopos clients first, external providers second (${D(5)}, agreed). Click a blue country to list its providers. ${D(4)} prices of external providers show the date checked. ${D(3)} the coverage data source.`,
+  region2: `Option 2, as on Airbnb and Zillow: a two-column card grid beside the map, still grouped by type. Click a blue country, a count pin or a country chip to filter the list; the map zooms to match.`,
+  network: `Glopos client: Activate here. External provider: link out, so Plan, Payment and Done do not apply. ${D(7)} operators editing their own listing comes later.`,
+  plan: `Each plan has a fixed period set in Glopos; the user cannot pick dates. One provider can have several plans, each shown on its own. ${D(8)} credits are not shown until decided. ${D(10)} renewal is not shown until confirmed.`,
+  checkout: `Stripe's paywall is mocked here and designed in Figma (${D(2)}, agreed). The end date is shown before paying.`,
+  activate: `As agreed with the product owner, the Glopos login is sent by email (${D(9)}). Connection details live in Glopos, so this page shows how long access lasts and the next steps.`
+};
+const DUMMY = "Names, prices and dates are placeholders. Don't enter real payment details.";
+const TITLES = { search: "Landing", region: "Browse", network: "Network", plan: "Plan", checkout: "Payment", activate: "Done" };
+
+let selected = countrySel(DEFAULT_COUNTRY), current = "demo", chosen = "d30", view = "map", layout = 1, countryFilter = new Set(), query = "", device = "emlid", connected = false, showPw = false;
+let panelOpen = true, hoverId = null, zoomCountry = null;
+let maps = [], zoneLayers = {}, selMarker = null, savedView = null, pillMarkers = {};
+
+/* ---------- Geometry ---------- */
+function insideRing(lat, lng, ring) {
+  let c = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [yi, xi] = ring[i], [yj, xj] = ring[j];
+    if ((yi > lat) !== (yj > lat) && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+const inside = (lat, lng, zone) => zone.some(r => insideRing(lat, lng, r));
+const covering = (lat, lng) => ORDER.filter(id => inside(lat, lng, NETS[id].zone));
+const bboxArea = zone => zone.reduce((s, ring) => { const la = ring.map(p => p[0]), lo = ring.map(p => p[1]); return s + (Math.max(...la) - Math.min(...la)) * (Math.max(...lo) - Math.min(...lo)); }, 0);
+
+/* ---------- Map ---------- */
+const THEMES = {
+  dark:  { blue: "#4d7cff", fill: [0.3, 0.5],   tiles: "Dark",  pin: ["#ffffff", "#0e1319"] },
+  light: { blue: "#3366ff", fill: [0.18, 0.34], tiles: "Light", pin: ["#242424", "#ffffff"] }
+};
+const T = () => THEMES[document.documentElement.dataset.theme] || THEMES.dark;
+function baseStyle(id) { const t = T(); return { color: t.blue, weight: 1.5, opacity: 0.9, fillColor: t.blue, fillOpacity: t.fill[NETS[id].glopos ? 1 : 0] }; }
+function zoneStyle(id) {
+  const b = baseStyle(id);
+  if (hoverId === id) return Object.assign(b, { weight: 3.5, opacity: 1, fillOpacity: 0.5 });
+  const on = layout === 2 ? countryFilter.has(NETS[id].country) : selected.country ? NETS[id].country === selected.country : covering(selected.lat, selected.lng).includes(id);
+  if (on) return Object.assign(b, { weight: 2.5, opacity: 1 });
+  return b;
+}
+function refreshZones() {
+  Object.keys(zoneLayers).forEach(id => zoneLayers[id].setStyle(zoneStyle(id)));
+  Object.keys(pillMarkers).forEach(c => { const el = pillMarkers[c].getElement(); const s = el && el.querySelector("span"); if (s) s.classList.toggle("on", countryFilter.has(c) || (!!hoverId && NETS[hoverId].country === c)); });
+}
+
+function baseMap(id, opts) {
+  const el = document.getElementById(id);
+  if (!el) return null;
+  if (typeof L === "undefined") { el.innerHTML = '<div class="map-fallback">The map could not load. Check your internet connection.</div>'; return null; }
+  const m = L.map(el, Object.assign({ zoomSnap: 0.5, attributionControl: false }, opts));
+  const esri = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
+  L.tileLayer(esri + "World_" + T().tiles + "_Gray_Base/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, maxNativeZoom: 16 }).addTo(m);
+  L.tileLayer(esri + "World_" + T().tiles + "_Gray_Reference/MapServer/tile/{z}/{y}/{x}", { maxZoom: 16, maxNativeZoom: 16 }).addTo(m);
+  L.control.attribution({ position: "bottomleft", prefix: false }).addAttribution("Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ").addTo(m);
+  maps.push(m);
+  requestAnimationFrame(() => { if (maps.includes(m)) m.invalidateSize(); });
+  return m;
+}
+function pinMarker(m) {
+  return L.circleMarker([selected.lat, selected.lng], { radius: 7, color: T().pin[1], weight: 2.5, fillColor: T().pin[0], fillOpacity: 1 })
+    .addTo(m).bindTooltip(selected.short, { permanent: true, direction: "right", offset: [8, 0], className: "pin pinlabel" });
+}
+const allBounds = () => L.featureGroup(Object.values(zoneLayers)).getBounds();
+function drawZones(m, interactive) {
+  zoneLayers = {};
+  ORDER.slice().sort((a, b) => bboxArea(NETS[b].zone) - bboxArea(NETS[a].zone)).forEach(id => {
+    const p = L.polygon(NETS[id].zone, Object.assign(baseStyle(id), { interactive })).addTo(m);
+    if (interactive) p.bindTooltip(NETS[id].name, { sticky: true, className: "pin" });
+    zoneLayers[id] = p;
+  });
+}
+
+function initMaps(screen) {
+  if (screen === "search") {
+    const m = baseMap("map-hero", { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false });
+    if (!m) return;
+    drawZones(m, false);
+    m.getContainer().classList.add("map-lowzoom");
+    m.fitBounds(allBounds(), { padding: [8, 8] });
+  } else if (screen === "region") {
+    const m = baseMap("map-region", { minZoom: 2 });
+    if (!m) return;
+    drawZones(m, true);
+    selMarker = pinMarker(m);
+    if (layout === 2) addPills(m);
+    refreshZones();
+    m.on("click", e => layout === 2 ? pickCountry(e.latlng.lat, e.latlng.lng) : select(e.latlng.lat, e.latlng.lng));
+    const lowzoom = () => m.getContainer().classList.toggle("map-lowzoom", m.getZoom() < 4);
+    m.on("zoomend", lowzoom);
+    m.whenReady(lowzoom);
+    const legend = L.control({ position: "bottomleft" });
+    legend.onAdd = () => {
+      const d = L.DomUtil.create("div", "map-legend");
+      d.innerHTML = `<div><svg width="32" height="14" aria-hidden="true"><rect x="1" y="1" width="30" height="12" fill="${T().blue}" fill-opacity="${T().fill[0]}" stroke="${T().blue}" stroke-width="1.5"/></svg> External provider</div>
+        <div><svg width="32" height="14" aria-hidden="true"><rect x="1" y="1" width="30" height="12" fill="${T().blue}" fill-opacity="${T().fill[1]}" stroke="${T().blue}" stroke-width="1.5"/></svg> Glopos client</div>
+        <div><span class="dot"></span> Selected location</div>`;
+      L.DomEvent.disableClickPropagation(d);
+      return d;
+    };
+    legend.addTo(m);
+    const small = window.innerWidth <= 900;
+    if (savedView) { m.setView(savedView.c, savedView.z, { animate: false }); savedView = null; }
+    else if (layout === 2) fitToFilter();
+    else if (zoomCountry) fitCountry(m, zoomCountry, small);
+    else m.fitBounds(allBounds(), { paddingTopLeft: [16, 16], paddingBottomRight: small ? [16, panelOpen ? 300 : 16] : [panelOpen ? 476 : 16, 16] });
+  } else if (screen === "network") {
+    const m = baseMap("map-net", { scrollWheelZoom: false });
+    if (!m) return;
+    const p = L.polygon(NETS[current].zone, Object.assign(baseStyle(current), { weight: 2, fillOpacity: 0.22, interactive: false })).addTo(m);
+    pinMarker(m);
+    m.fitBounds(p.getBounds(), { padding: [32, 32] });
+  }
+}
+
+/* Selecting a location on the map */
+function select(lat, lng) {
+  const countries = [...new Set(covering(lat, lng).map(id => NETS[id].country))];
+  selected = { country: countries[0], lat, lng, label: countries.length ? countries.join(", ") : `${lat.toFixed(1)}°, ${lng.toFixed(1)}°`, short: countries.length ? countries[0] : "Selected" };
+  panelOpen = true; hoverId = null; zoomCountry = null;
+  updateRegion();
+}
+function updateRegion() {
+  if (selMarker) { selMarker.setLatLng([selected.lat, selected.lng]); selMarker.setTooltipContent(selected.short); }
+  refreshZones();
+  document.getElementById("side").innerHTML = sideHtml();
+  setPanel(panelOpen);
+}
+function setPanel(open) {
+  panelOpen = open;
+  const side = document.getElementById("side"), re = document.getElementById("reopen");
+  if (side) side.dataset.open = String(open);
+  if (re) re.hidden = open;
+}
+
+/* ---------- Views ---------- */
+function search() {
+  const count = c => ORDER.filter(id => NETS[id].country === c).length;
+  return `<div class="hero">
+    <div class="hero-text">
+      <h1>Find an RTK provider for your location</h1>
+      <p class="lead" style="margin-top:0">Choose your country to see the providers that cover it and how to activate one.</p>
+      <form id="search-form">
+        <label for="country">Country</label>
+        <div class="search-row">
+          <select class="lg" id="country">${COUNTRIES.map(c => `<option${c === DEFAULT_COUNTRY ? " selected" : ""}>${c}</option>`).join("")}</select>
+          <button class="btn btn-primary btn-lg" type="submit">Find providers</button>
+        </div>
+      </form>
+      <div><h2 class="cl-h">All countries</h2>
+        <ul class="countries">${COUNTRIES.map(c => `<li><a href="#region/${slug(c)}">${c}</a> <span>${count(c)}</span></li>`).join("")}</ul></div>
+      <p class="glopos-note">Providers that are Glopos clients can be activated here. <a href="https://www.glopos.net/" target="_blank" rel="noopener">Learn more about Glopos</a>.</p>
+    </div>
+    <div class="hero-map"><div id="map-hero" role="img" aria-label="World map with countries that have providers in blue"></div></div>
+  </div>`;
+}
+
+/* A small silhouette of the coverage area, so a row can be matched to the map */
+function silhouette(n) {
+  const area = r => { const la = r.map(p => p[0]), lo = r.map(p => p[1]); return (Math.max(...la) - Math.min(...la)) * (Math.max(...lo) - Math.min(...lo)); };
+  const biggest = Math.max(...n.zone.map(area));
+  const rings = n.zone.filter(r => area(r) >= biggest * 0.1);
+  const pts = rings.flat();
+  const la = pts.map(p => p[0]), lo = pts.map(p => p[1]);
+  const minLa = Math.min(...la), maxLa = Math.max(...la), minLo = Math.min(...lo), maxLo = Math.max(...lo);
+  const k = Math.cos(((minLa + maxLa) / 2) * Math.PI / 180);
+  const w = (maxLo - minLo) * k, ht = maxLa - minLa, s = Math.min(42 / w, 42 / ht);
+  const ox = (48 - w * s) / 2, oy = (48 - ht * s) / 2;
+  const d = rings.map(r => "M" + r.map(([lat, lng]) => (ox + (lng - minLo) * k * s).toFixed(1) + " " + (oy + (maxLa - lat) * s).toFixed(1)).join("L") + "Z").join("");
+  const t = T();
+  return `<svg class="shape" viewBox="0 0 48 48" aria-hidden="true"><path d="${d}" fill="${t.blue}" fill-opacity="${t.fill[n.glopos ? 1 : 0] + 0.1}" stroke="${t.blue}" stroke-width="1.25" stroke-linejoin="round"/></svg>`;
+}
+
+function netRow(id, withCountry) {
+  const n = NETS[id];
+  const spec = [n.type !== "Not specified" ? n.type : null, n.services].filter(Boolean).join(" · ");
+  return `<li class="net" data-net="${id}">
+    ${silhouette(n)}
+    <a class="name" href="#network/${id}">${n.name}<i class="fa-solid fa-circle-info" aria-hidden="true"></i><span class="sr">, view network details</span></a>
+    <span class="price">${priceRow(n)}</span>
+    <span class="sub">${withCountry ? n.country + " · " : ""}${n.operator}${n.glopos ? "" : ` · Price checked ${n.checked}`}</span>
+    <span class="spec">${spec}</span>
+    <div class="act">
+      ${n.glopos
+        ? `<a class="btn btn-primary" href="#plan" data-buy="${id}" aria-label="Activate ${n.name}">Activate</a>`
+        : `<a class="btn btn-secondary btn-quiet" href="#" data-action="provider" data-name="${n.name}">Visit provider<span class="sr"> of ${n.name}, opens its site</span></a>`}</div>
+  </li>`;
+}
+const group = (key, title, desc, list, wc, cards) => list.length ? `<section class="grp grp-${key}" aria-labelledby="g-${key}"><div class="grp-head"><h2 class="grp-h" id="g-${key}">${title}</h2><span class="grp-c">${list.length}</span><p class="grp-d">${desc}</p></div>${cards ? `<ul class="grid2">${list.map(id => cardRow(id)).join("")}</ul>` : `<ul class="nets">${list.map(id => netRow(id, wc)).join("")}</ul>`}</section>` : "";
+function sideHtml() {
+  const ids = selected.country ? ORDER.filter(id => NETS[id].country === selected.country) : covering(selected.lat, selected.lng);
+  const n = ids.length;
+  const title = n ? selected.label : "No networks listed here";
+  const meta = n ? `${n} network${n === 1 ? "" : "s"} available here` : selected.label;
+  return `<div class="side-head"><div><h1>${title}</h1><p class="meta">${meta}</p></div>
+      <button class="icon-btn" type="button" data-action="close-panel" aria-label="Close panel"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
+    ${n ? "" : '<p class="hint">There are no networks listed for this location. Click a blue country to see its networks.</p>'}
+    <div id="rows">${group("buy", "Glopos clients", "Activate here. Your <a href=\"https://www.glopos.net/\" target=\"_blank\" rel=\"noopener\">Glopos</a> login is sent to your email.", ids.filter(i => NETS[i].glopos))}${group("prov", "External providers", "You finish the purchase on the provider's website.", ids.filter(i => !NETS[i].glopos))}</div>
+    <p class="live" id="live" role="status"></p>`;
+}
+const COUNTRIES = [...new Set(ORDER.map(id => NETS[id].country))].sort();
+const viewToggle = active => `<div class="view-toggle" role="group" aria-label="View"><button type="button" data-view="map" aria-pressed="${active === "map"}"><i class="fa-regular fa-map" aria-hidden="true"></i> Map</button><button type="button" data-view="list" aria-pressed="${active === "list"}"><i class="fa-solid fa-list" aria-hidden="true"></i> List</button></div>`;
+const matches = n => (!countryFilter.size || countryFilter.has(n.country)) && (!query.trim() || `${n.name} ${n.operator} ${n.country}`.toLowerCase().includes(query.trim().toLowerCase()));
+function resultsHtml(cards) {
+  const ids = ORDER.filter(id => matches(NETS[id]));
+  if (!ids.length) return `<p class="empty">No networks match your search. Try a different name or country, or <button class="btn-link" type="button" data-action="clear-filters">clear the filters</button>.</p>`;
+  return group("buy", "Glopos clients", "Activate here. Your <a href=\"https://www.glopos.net/\" target=\"_blank\" rel=\"noopener\">Glopos</a> login is sent to your email.", ids.filter(i => NETS[i].glopos), true, cards)
+       + group("prov", "External providers", "You finish the purchase on the provider's website.", ids.filter(i => !NETS[i].glopos), true, cards);
+}
+const countText = () => { const n = ORDER.filter(id => matches(NETS[id])).length; return `${n} network${n === 1 ? "" : "s"}`; };
+function updateList() {
+  const o2 = !!document.querySelector(".o2");
+  document.getElementById("results").innerHTML = resultsHtml(o2);
+  document.getElementById("lv-count").textContent = countText();
+  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(countryFilter.has(c.dataset.country))));
+  const clr = document.getElementById("lv-clear"); if (clr) clr.hidden = !(countryFilter.size || query.trim());
+  if (o2 && Object.keys(zoneLayers).length) { refreshZones(); fitToFilter(); }
+}
+function listScreen() {
+  const count = c => ORDER.filter(id => NETS[id].country === c).length;
+  return `<div class="listview">
+    <div class="lv-head"><div><h1>All networks</h1><p class="meta" id="lv-count">${countText()}</p></div>${viewToggle("list")}</div>
+    <div class="lv-tools">
+      <div class="lv-search"><label class="sr" for="lq">Search networks</label><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="lq" type="text" placeholder="Search by name, provider or country" autocomplete="off" value="${query.replace(/"/g, "&quot;")}"></div>
+      <div class="chips" role="group" aria-label="Filter by country">${COUNTRIES.map(c => `<button class="chip" type="button" aria-pressed="${countryFilter.has(c)}" data-country="${c}">${c} <span>${count(c)}</span></button>`).join("")}<button class="btn-link" id="lv-clear" type="button" data-action="clear-filters" ${countryFilter.size || query.trim() ? "" : "hidden"}>Clear filters</button></div>
+    </div>
+    <div id="results">${resultsHtml()}</div>
+  </div>`;
+}
+
+function region() { return layout === 2 ? mapScreen2() : view === "list" ? listScreen() : mapScreen(); }
+
+/* Option 2: list as a two-column card grid beside the map (as on Airbnb and Zillow) */
+function cardRow(id) {
+  const n = NETS[id];
+  const spec = [n.type !== "Not specified" ? n.type : null, n.services].filter(Boolean).join(" · ");
+  return `<li class="card2" data-net="${id}">
+    <div class="thumb">${silhouette(n)}<span class="ctry">${n.country}</span></div>
+    <div class="cbody">
+      <div class="crow"><a class="name" href="#network/${id}">${n.name}<i class="fa-solid fa-circle-info" aria-hidden="true"></i><span class="sr">, view network details</span></a>
+        <span class="price">${priceRow(n)}</span></div>
+      <span class="sub">${n.operator}${n.glopos ? "" : ` · Price checked ${n.checked}`}</span>
+      <span class="spec">${spec}</span>
+      <div class="act">${n.glopos
+        ? `<a class="btn btn-primary" href="#plan" data-buy="${id}" aria-label="Activate ${n.name}">Activate</a>`
+        : `<a class="btn btn-secondary btn-quiet" href="#" data-action="provider" data-name="${n.name}">Visit provider<span class="sr"> of ${n.name}, opens its site</span></a>`}</div>
+    </div></li>`;
+}
+function mapScreen2() {
+  const count = c => ORDER.filter(id => NETS[id].country === c).length;
+  return `<div class="o2">
+    <div class="o2-bar">
+      <div class="lv-search"><label class="sr" for="lq">Search networks</label><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="lq" type="text" placeholder="Search by name, provider or country" autocomplete="off" value="${query.replace(/"/g, "&quot;")}"></div>
+      <button class="btn-link" id="lv-clear" type="button" data-action="clear-filters" ${countryFilter.size || query.trim() ? "" : "hidden"}>Clear filters</button>
+      <div class="chips" role="group" aria-label="Filter by country">${COUNTRIES.map(c => `<button class="chip" type="button" aria-pressed="${countryFilter.has(c)}" data-country="${c}">${c} <span>${count(c)}</span></button>`).join("")}</div>
+    </div>
+    <div class="o2-main">
+      <section class="o2-list" aria-label="Networks">
+        <div class="o2-head"><h1>Networks</h1><p class="meta" id="lv-count">${countText()}</p></div>
+        <div id="results">${resultsHtml(true)}</div>
+      </section>
+      <div class="o2-map"><div id="map-region" role="region" aria-label="World map of network coverage. Click a blue country to filter the list."></div></div>
+    </div>
+  </div>`;
+}
+function fitCountry(m, c, small) {
+  const layers = ORDER.filter(id => NETS[id].country === c).map(id => zoneLayers[id]).filter(Boolean);
+  if (layers.length) m.fitBounds(L.featureGroup(layers).getBounds(), { paddingTopLeft: [16, 16], paddingBottomRight: small ? [16, panelOpen ? 300 : 16] : [panelOpen ? 476 : 16, 16], maxZoom: 6.5 });
+}
+function fitToFilter() {
+  const m = maps[0]; if (!m) return;
+  const ids = ORDER.filter(id => countryFilter.has(NETS[id].country));
+  const layers = (ids.length ? ids : Object.keys(zoneLayers)).map(id => zoneLayers[id]).filter(Boolean);
+  if (layers.length) m.fitBounds(L.featureGroup(layers).getBounds(), { padding: [32, 32], maxZoom: 6.5 });
+}
+function pickCountry(lat, lng) {
+  const ids = covering(lat, lng);
+  const c = ids.length ? NETS[ids[0]].country : null;
+  countryFilter.clear();
+  if (c && !(pickCountry.last === c)) countryFilter.add(c);
+  pickCountry.last = countryFilter.size ? c : null;
+  updateList();
+}
+function addPills(m) {
+  COUNTRIES.forEach(c => {
+    const ids = ORDER.filter(id => NETS[id].country === c);
+    const rings = NETS[ids[0]].zone;
+    const area = r => { const la = r.map(p => p[0]), lo = r.map(p => p[1]); return (Math.max(...la) - Math.min(...la)) * (Math.max(...lo) - Math.min(...lo)); };
+    const big = rings.slice().sort((a, b) => area(b) - area(a))[0];
+    const la = big.map(p => p[0]), lo = big.map(p => p[1]);
+    const mk = L.marker([(Math.min(...la) + Math.max(...la)) / 2, (Math.min(...lo) + Math.max(...lo)) / 2], {
+      icon: L.divIcon({ className: "pin2", html: `<span class="${ids.some(i => NETS[i].glopos) ? "buy" : ""}" title="${c}: ${ids.length} network${ids.length === 1 ? "" : "s"}">${ids.length}</span>`, iconSize: [0, 0] }),
+      keyboard: false
+    }).addTo(m);
+    mk.on("click", () => { countryFilter.clear(); if (pickCountry.last === c) pickCountry.last = null; else { countryFilter.add(c); pickCountry.last = c; } updateList(); });
+    pillMarkers[c] = mk;
+  });
+  refreshZones();
+}
+
+function mapScreen() {
+  return `<div class="mapview">${viewToggle("map")}
+    <div id="map-region" role="region" aria-label="World map of network coverage. Click a blue country to list its networks."></div>
+    <button class="btn btn-secondary reopen" id="reopen" type="button" data-action="open-panel" hidden><i class="fa-solid fa-list" aria-hidden="true"></i> Show networks</button>
+    <aside class="side" id="side" data-open="${panelOpen}" aria-label="Networks at the selected location">${sideHtml()}</aside>
+  </div>`;
+}
+
+function network() {
+  const n = NETS[current];
+  const facts = [["Available in", n.countries || n.country]];
+  if (n.type !== "Not specified") facts.push(["Type", n.type]);
+  facts.push(["Network type", n.networkType || n.services]);
+  if (n.constellations) facts.push(["Constellations", n.constellations]);
+  if (n.formats) facts.push(["Correction formats", n.formats]);
+  if (n.frames) facts.push(["Reference frames", n.frames]);
+  if (n.apps) facts.push(["Applications", n.apps]);
+  facts.push(["Price", priceOf(n)]);
+  if (n.glopos) facts.push(["Plans", n.plans.map(p => `${p.days} days (${p.price})`).join(", ")]);
+  if (!n.glopos) facts.push(["Price checked", n.checked]);
+  return `<a class="back" href="#region"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Back to ${view === "list" ? "list" : "map"}</a>
+    <div class="head"><h1>${n.name}</h1><p class="meta">Operated by ${n.operator}</p></div>
+    <div class="two">
+      <div><p>${n.desc}</p>
+        <dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+        <section class="section" aria-labelledby="cov-h"><h2 id="cov-h">Coverage</h2>
+          <div class="map-small"><div id="map-net" style="height:100%" role="img" aria-label="Map of the coverage area of ${n.name}"></div></div></section></div>
+      <aside class="panel" aria-label="Buy">
+        <div class="price-lg">${priceBig(n)}</div>
+        ${n.glopos
+          ? `<p class="muted">${n.plans.length} plan${n.plans.length === 1 ? "" : "s"}: ${n.plans.map(p => p.days).join(", ")} days</p>
+        <p class="ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Activate here. Your login is sent by email.</p>
+             <a class="btn btn-primary btn-lg" href="#plan" data-buy="${n.id}">Activate</a>
+             <p class="muted" style="font-size:14px">Runs on <a href="https://www.glopos.net/" target="_blank" rel="noopener">Glopos</a>.</p>`
+          : `<p class="muted">You buy and activate on the provider's site.</p>
+             <a class="btn btn-secondary btn-lg" href="#" data-action="provider" data-name="${n.name}">Visit provider<span class="sr"> of ${n.name}, opens its site</span></a>
+             <p class="muted" id="live" role="status" style="font-size:14px;min-height:24px"></p>`}
+      </aside>
+    </div>`;
+}
+
+/* ---------- Plans, payment, done ---------- */
+const EMAIL = "you@example.com";   /* placeholder: the address entered at checkout */
+const plansOf = n => n.plans || [];   /* each provider has its own plans; periods come from Glopos */
+const fmtDate = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+function termOf(p) { const start = new Date(), end = new Date(start); end.setDate(end.getDate() + p.days); return { start, end }; }
+const wiz = step => `<ol class="wiz" aria-label="Progress">${["Plan", "Payment", "Done"].map((l, i) => `<li${i + 1 === step ? ' aria-current="step"' : ""}${i + 1 < step ? ' class="done"' : ""}>${i + 1 < step ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : `<span class="n">${i + 1}</span>`} ${l}</li>`).join("")}</ol>`;
+
+function planScreen() {
+  const n = NETS[current];
+  const cards = plansOf(n).map(p => `<article class="plan" aria-labelledby="pl-${p.id}">
+      <h2 id="pl-${p.id}">${p.days} days</h2>
+      <div class="amt"><b>${p.price}</b></div>
+      <button class="btn btn-primary btn-lg" type="button" data-pick="${p.id}">Choose ${p.days} days</button>
+      <p class="inc">This includes</p>
+      <ul class="incl">
+        <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Full ${n.country} coverage</span></li>
+        <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Access for ${p.days} days from today</span></li>
+        <li><i class="fa-solid fa-check" aria-hidden="true"></i><span>Glopos login sent to your email</span></li>
+      </ul>
+    </article>`).join("");
+  return `${wiz(1)}<a class="back" href="#network/${n.id}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> ${n.name}</a>
+    <div class="head"><h1>Choose a plan</h1><p class="meta">${n.name} · ${n.country}</p>
+      <p class="lead">Each plan runs for a fixed period set in Glopos. Choose the one that suits you.</p></div>
+    <div class="plans">${cards}</div>`;
+}
+
+function checkout() {
+  const n = NETS[current], p = plansOf(n).find(x => x.id === chosen), t = termOf(p);
+  const lines = [["Provider", n.name], ["Plan", `${p.days} days`], ["Starts", `Today, ${fmtDate(t.start)}`], ["Access until", fmtDate(t.end)]];
+  return `${wiz(2)}<a class="back" href="#plan"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Plan</a>
+    <div class="head"><h1>Payment</h1><p class="meta">${n.name} · ${p.days} days</p></div>
+    <div class="two">
+      <form id="pay-form">
+        <div class="stripe" role="group" aria-label="Stripe payment, mocked">
+          <p class="stripe-tag">Stripe paywall (mock)</p>
+          <p>Stripe's secure checkout appears here. It is designed separately in Figma.</p>
+          <div class="stripe-lines" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+        <p class="muted small" style="margin-bottom:24px">Your Glopos login is sent to the email you enter at checkout.</p>
+        <button class="btn btn-primary btn-lg" type="submit">Pay ${p.price} with Stripe</button>
+      </form>
+      <aside class="panel" aria-label="Summary"><h2>Summary</h2>
+        <dl class="sumlist">${lines.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+        <div class="total"><span>Total today</span><span>${p.price}</span></div>
+      </aside>
+    </div>`;
+}
+
+function stepsList() { return SETUP[device].map(s => `<li>${s}</li>`).join(""); }
+
+function activate() {
+  const n = NETS[current], p = plansOf(n).find(x => x.id === chosen), t = termOf(p);
+  const dl = [["Provider", n.name], ["Plan", `${p.days} days, ${p.price}`], ["Started", fmtDate(t.start)], ["Ends on", fmtDate(t.end)]];
+  return `${wiz(3)}<div class="head"><h1>Check your email</h1>
+      <p class="meta ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Payment received. ${n.name} is active.</p></div>
+    <section class="term" aria-labelledby="t-h">
+      <div><h2 id="t-h">Active until ${fmtDate(t.end)}</h2>
+        <p class="muted">${p.days} days from today.</p></div>
+      <dl class="term-dl">${dl.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+    </section>
+    <div class="two">
+      <section aria-labelledby="m-h"><h2 id="m-h">Your Glopos login</h2>
+        <p style="margin-top:8px">We sent your Glopos login to <b>${EMAIL}</b>. Open the email to sign in to Glopos.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://www.glopos.net/" target="_blank" rel="noopener">Open Glopos</a>
+          <button class="btn btn-secondary" type="button" data-action="resend">Resend email</button>
+        </div>
+        <p class="muted small" id="resend-msg" role="status" style="margin-top:16px;min-height:24px"></p>
+      </section>
+      <section aria-labelledby="s-h"><h2 id="s-h">Set up your receiver</h2>
+        <fieldset class="seg"><legend class="sr">Receiver</legend>
+          <label><input type="radio" name="device" value="emlid" ${device === "emlid" ? "checked" : ""}> Emlid Reach</label>
+          <label><input type="radio" name="device" value="other" ${device === "other" ? "checked" : ""}> Other receiver</label>
+        </fieldset>
+        <ol class="how" id="how">${stepsList()}</ol>
+      </section>
+    </div>`;
+}
+
+/* ---------- Router ---------- */
+const VIEWS = { search, region, network, plan: planScreen, checkout, activate };
+const FULL = { search: true, region: true };   /* screens that run edge to edge */
+let override = null;   /* used when the browser refuses to change the address (e.g. an embedded preview) */
+function currentHash() { return override ?? (location.hash || "#search"); }
+function go(h) {
+  override = null;
+  try { location.hash = h; } catch (e) {}
+  setTimeout(() => { if (location.hash !== h) { override = h; route(false); } }, 0);
+}
+
+function stepsHtml(screen) {
+  const g = NETS[current].glopos;
+  const items = [["search", "Landing", "#search"], ["region", "Browse", "#region"], ["network", "Network", "#network/" + current], ["plan", "Plan", "#plan"], ["checkout", "Payment", "#checkout"], ["activate", "Done", "#activate"]];
+  return items.map(([id, label, href], i) => {
+    const n = `<span class="n">${i + 1}</span>`;
+    if (["plan", "checkout", "activate"].includes(id) && !g) return `<li><span class="step" aria-disabled="true" title="Provider networks are bought on the provider's site">${n} ${label}</span></li>`;
+    return `<li><a class="step" href="${href}"${id === screen ? ' aria-current="step"' : ""}>${n} ${label}</a></li>`;
+  }).join("");
+}
+
+function route(first, keep) {
+  let [screen, arg] = currentHash().slice(1).split("/");
+  if (!VIEWS[screen]) screen = "search";
+  if (screen === "network" && NETS[arg]) current = arg;
+  if (screen === "region" && arg) {   /* a link from a search engine: straight to the map for that country */
+    const c = COUNTRIES.find(x => slug(x) === arg);
+    if (c) { selected = countrySel(c); panelOpen = true; view = "map"; countryFilter = new Set([c]); pickCountry.last = c; zoomCountry = c; }
+  }
+  if (["plan", "checkout", "activate"].includes(screen)) {
+    if (!NETS[current].glopos) current = "demo";
+    const avail = plansOf(NETS[current]).map(p => p.id);
+    if (!avail.includes(chosen)) chosen = avail[0];
+  }
+  if (screen === "activate" && !keep) { connected = false; showPw = false; }
+  maps.forEach(m => m.remove()); maps = []; zoneLayers = {}; selMarker = null; hoverId = null; pillMarkers = {};
+  document.getElementById("steps").innerHTML = stepsHtml(screen);
+  document.getElementById("notes").innerHTML = `<b>For discussion.</b> ${screen === "region" && layout === 2 ? NOTES.region2 : NOTES[screen]} ${DUMMY}`;
+  document.getElementById("layout-switch").hidden = screen !== "region";
+  document.querySelectorAll("[data-layout]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.layout === layout)));
+  const el = document.getElementById("screen");
+  const html = VIEWS[screen]();
+  el.innerHTML = FULL[screen] ? html : `<div class="container">${html}</div>`;
+  initMaps(screen);
+  if (screen === "region") setPanel(panelOpen);
+  document.title = TITLES[screen] + " · RTK Marketplace sketch";
+  if (!first) { window.scrollTo(0, 0); const h = el.querySelector("h1"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
+}
+window.addEventListener("hashchange", () => { override = null; route(false); });
+route(true);
+
+/* ---------- Theme ---------- */
+function themeBtn() {
+  const dark = document.documentElement.dataset.theme !== "light";
+  document.getElementById("theme-btn").innerHTML = dark ? '<i class="fa-regular fa-sun" aria-hidden="true"></i> Light mode' : '<i class="fa-regular fa-moon" aria-hidden="true"></i> Dark mode';
+}
+function toggleTheme() {
+  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("sketch-theme", next); } catch (e) {}
+  themeBtn();
+  if (maps[0] && document.getElementById("map-region")) savedView = { c: maps[0].getCenter(), z: maps[0].getZoom() };
+  route(true, true);
+}
+themeBtn();
+
+/* ---------- Interactions ---------- */
+async function copyText(text, btn) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (_) {} t.remove(); }
+  const old = btn.innerHTML;
+  btn.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Copied';
+  setTimeout(() => { btn.innerHTML = old; }, 1500);
+}
+
+document.addEventListener("click", e => {
+  const lay = e.target.closest("[data-layout]");
+  if (lay) { layout = +lay.dataset.layout; if (layout === 2 && !countryFilter.size && selected.country) { countryFilter.add(selected.country); pickCountry.last = selected.country; } route(true, true); return; }
+  const vt = e.target.closest("[data-view]");
+  if (vt) { view = vt.dataset.view; route(true, true); return; }
+  const chip = e.target.closest("[data-country]");
+  if (chip) { const c = chip.dataset.country; countryFilter.has(c) ? countryFilter.delete(c) : countryFilter.add(c); updateList(); return; }
+  const to = e.target.closest("[data-go]");
+  if (to) { go("#" + to.dataset.go); return; }
+  const buy = e.target.closest("[data-buy]");
+  if (buy) { e.preventDefault(); current = buy.dataset.buy; go("#plan"); return; }
+  const pick = e.target.closest("[data-pick]");
+  if (pick) { chosen = pick.dataset.pick; go("#checkout"); return; }
+  const link = e.target.closest('a[href^="#"]');
+  if (link && !link.dataset.action && link.getAttribute("href").length > 1) { e.preventDefault(); go(link.getAttribute("href")); return; }
+  const a = e.target.closest("[data-action]");
+  if (!a) return;
+  const act = a.dataset.action;
+  if (act === "provider") {
+    e.preventDefault();
+    const live = document.getElementById("live");
+    if (live) live.textContent = `Sketch: this would open the website of ${a.dataset.name} in a new tab.`;
+  } else if (act === "toggle-theme") {
+    toggleTheme();
+  } else if (act === "clear-filters") {
+    countryFilter.clear(); query = ""; const q = document.getElementById("lq"); if (q) q.value = ""; updateList();
+  } else if (act === "close-panel") {
+    setPanel(false);
+    const re = document.getElementById("reopen"); if (re) re.focus();
+  } else if (act === "open-panel") {
+    setPanel(true);
+    const h = document.querySelector("#side h1"); if (h) { h.tabIndex = -1; h.focus(); }
+  } else if (act === "resend") {
+    const msg = document.getElementById("resend-msg"); if (msg) msg.textContent = `Email sent again to ${EMAIL}.`;
+  }
+});
+
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.id === "search-form") go("#region/" + slug(document.getElementById("country").value));
+  if (e.target.id === "pay-form") go("#activate");
+});
+
+document.addEventListener("input", e => { if (e.target.id === "lq") { query = e.target.value; updateList(); } });
+
+document.addEventListener("change", e => {
+  if (e.target.name === "device") { device = e.target.value; document.getElementById("how").innerHTML = stepsList(); }
+});
+
+/* Hovering a network in the panel emphasises its area on the map */
+function setHover(id) { if (hoverId === id) return; hoverId = id; document.querySelectorAll("#rows [data-net], #results [data-net]").forEach(r => r.classList.toggle("on", r.dataset.net === id)); refreshZones(); }
+["mouseover", "focusin"].forEach(ev => document.addEventListener(ev, e => {
+  const r = e.target.closest && e.target.closest("#rows [data-net], #results [data-net]");
+  if (r) setHover(r.dataset.net);
+}));
+document.addEventListener("mouseout", e => {
+  if (e.target.closest && e.target.closest("#rows, #results") && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("#rows, #results"))) setHover(null);
+});
+</script>
+</body>
+</html>

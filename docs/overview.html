@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTK Marketplace Discovery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f3f5f7; --sheet: #ffffff; --ink: #14202b; --slate: #5b6b7a; --faint: #5f6c78;
+  --rule: #d6dce2; --rule-soft: #e7ebef;
+  --signal: #e8501a; --signal-soft: #fde6dc; --signal-ink: #b23a0e;
+  --fix: #17855a; --fix-soft: #dcf1e7; --fix-ink: #0f6b47;
+  --float: #a87400; --float-soft: #f8edd2; --float-ink: #7d5600;
+  --display: "Archivo", "Arial Narrow", sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 3px; }
+
+.bar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule); }
+.bar-in { max-width: 1120px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.mark { font: 600 14px/1 var(--display); display: flex; align-items: center; gap: 8px; }
+.mark svg { color: var(--signal); }
+.bar nav { margin-left: auto; display: flex; gap: 2px; flex-wrap: wrap; }
+.bar nav a { text-decoration: none; font-size: 13px; color: var(--slate); padding: 4px 10px; border-radius: 6px; }
+.bar nav a:hover { color: var(--ink); background: var(--rule-soft); }
+.preview-btn { text-decoration: none; font-size: 13px; font-weight: 600; color: var(--ink); padding: 6px 14px; border: 1px solid var(--ink); border-radius: 6px; }
+.preview-btn:hover { background: var(--ink); color: var(--sheet); }
+
+main { max-width: 1120px; margin: 0 auto; padding: 40px 16px 96px; }
+section { margin-top: 64px; }
+h1, h2 { font-family: var(--display); margin: 0; letter-spacing: -.01em; }
+h1 { font-size: clamp(28px, 4vw, 38px); font-weight: 700; line-height: 1.15; }
+h2 { font-size: 22px; font-weight: 700; margin-bottom: 16px; }
+.lede { font-size: 18px; color: var(--slate); max-width: 680px; margin: 14px 0 0; }
+.lede strong { color: var(--ink); font-weight: 600; }
+
+.status { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 24px; font: 14px var(--body); color: var(--slate); }
+.status b { color: var(--ink); font-weight: 500; }
+
+.tag { display: inline-flex; align-items: center; gap: 6px; font: 500 13px/1 var(--body); padding: 5px 8px; border-radius: 4px; white-space: nowrap; }
+.tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.t-fix { color: var(--fix-ink); background: var(--fix-soft); }
+.t-float { color: var(--float-ink); background: var(--float-soft); }
+.t-signal { color: var(--signal-ink); background: var(--signal-soft); }
+.t-none { color: var(--slate); background: var(--rule-soft); }
+.t-strong { color: var(--ink); background: var(--rule-soft); font-weight: 600; }
+.t-open { color: var(--slate); background: transparent; box-shadow: inset 0 0 0 1px var(--rule); }
+.lvl-high { font-weight: 600; }
+
+.sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
+
+/* Double diamond */
+.dd-svg { display: block; width: 100%; height: auto; }
+.dd-svg .lbl { font: 700 15px var(--display); fill: var(--ink); }
+.dd-svg .sub { font: 13px var(--body); fill: var(--faint); }
+@media (prefers-reduced-motion: no-preference) { .target-ring { animation: ping 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; } }
+@keyframes ping { 0% { transform: scale(1); opacity: .9; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+.stages { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--rule); }
+.stage { padding: 16px 18px 18px; border-left: 1px solid var(--rule); }
+.stage:first-child { border-left: 0; }
+.stage.now { background: color-mix(in srgb, var(--signal-soft) 45%, transparent); }
+.stage h3 { font: 600 13px var(--body); margin: 0 0 10px; display: flex; justify-content: space-between; color: var(--slate); }
+.stage ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.stage li { display: flex; gap: 8px; padding: 3px 0; color: var(--slate); }
+.stage li::before { content: ""; flex: 0 0 9px; height: 9px; margin-top: 6px; border: 1.5px solid var(--faint); border-radius: 50%; }
+.stage li.done { color: var(--ink); }
+.stage li.done::before { background: var(--fix); border-color: var(--fix); }
+.stage li.now { color: var(--ink); font-weight: 500; }
+.stage li.now::before { border-color: var(--signal); background: var(--signal); }
+@media (max-width: 860px) { .stages { grid-template-columns: 1fr 1fr; } .stage:nth-child(3) { border-left: 0; } .stage:nth-child(n+3) { border-top: 1px solid var(--rule); } }
+@media (max-width: 520px) { .stages { grid-template-columns: 1fr; } .stage { border-left: 0; } .stage + .stage { border-top: 1px solid var(--rule); } }
+
+/* Problem */
+.hmw { display: grid; grid-template-columns: 1.6fr 1fr; gap: 0; }
+.hmw > div { padding: 24px; }
+.hmw > div + div { border-left: 1px solid var(--rule); }
+.hmw q { display: block; font: 600 clamp(19px, 2.4vw, 23px)/1.35 var(--body);  quotes: none; }
+.hmw p { margin: 14px 0 0; color: var(--slate); }
+.metrics { margin: 0; display: grid; gap: 12px; }
+.metrics div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.metrics dt { color: var(--slate); }
+.metrics dd { margin: 0; font: 500 14px var(--body); }
+@media (max-width: 760px) { .hmw { grid-template-columns: 1fr; } .hmw > div + div { border-left: 0; border-top: 1px solid var(--rule); } }
+
+/* Tables */
+.tw { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font: 600 13px var(--body); color: var(--faint); padding: 12px 14px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+td { padding: 12px 14px; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.id { font: 13px var(--body); color: var(--faint); white-space: nowrap; }
+td.name { font-weight: 600; min-width: 190px; }
+td.name span { display: block; font-weight: 400; color: var(--slate); font-size: 13px; }
+tr.blocking td { background: color-mix(in srgb, var(--signal-soft) 35%, transparent); }
+.next { margin: 12px 0 0; font-size: 14px; color: var(--slate); }
+.next b { color: var(--ink); font-weight: 600; }
+.status a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.status a:hover { text-decoration-color: currentColor; }
+.stage li a { color: inherit; text-underline-offset: 3px; }
+::selection { background: var(--signal-soft); color: var(--ink); }
+.muted { color: var(--slate); }
+
+/* Journey */
+.journey { padding: 20px 20px 8px; }
+.legend { display: flex; gap: 20px; font: 13px var(--body); color: var(--slate); }
+.legend span::before { content: ""; display: inline-block; width: 18px; border-top: 2px solid; vertical-align: middle; margin-right: 6px; }
+.legend .a::before { border-color: var(--signal); }
+.legend .b::before { border-color: var(--fix); border-top-style: dashed; }
+.journey-note { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 12px; font-size: 14px; color: var(--slate); }
+.journey-note b { color: var(--ink); font-weight: 600; }
+
+details { margin-top: 64px; border-top: 1px solid var(--rule); padding-top: 16px; }
+summary { cursor: pointer; font: 500 13px var(--body); color: var(--slate); }
+details ul { margin: 12px 0 0; padding-left: 18px; font-size: 14px; color: var(--slate); }
+details h3 { font: 600 13px var(--body); color: var(--faint); margin: 20px 0 0; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <div class="mark">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 0v5M8 11v5M0 8h5M11 8h5" stroke="currentColor" stroke-width="1.5"/></svg>
+      RTK Marketplace
+    </div>
+    <nav>
+      <a href="#decisions">Decisions</a>
+      <a href="#progress">Progress</a>
+      <a href="#problem">Problem</a>
+      <a href="#personas">Personas</a>
+      <a href="#opportunities">Opportunities</a>
+    </nav>
+    <a class="preview-btn" href="sketch.html">Preview</a>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<script>
+/* =====================================================================
+   DATA: edit this object to update the page. Rendering code is below.
+   ===================================================================== */
+const DATA = {
+  updated: "2026-12-03",
+  currentStage: "discover",
+
+  /* item status: done | now | todo */
+  stages: [
+    { id: "discover", name: "Discover", mode: "understand", items: [
+      ["done", "Problem framing"],
+      ["done", "Competitor scan"],
+      ["done", "Proto-personas"],
+      ["done", "UX audit: GNSS Mission Planning"],
+      ["done", "Redesign study: GNSS Mission Planning"],
+      ["done", "PO interview"],
+      ["now",  "PO decisions"],
+      ["todo", "Keyword research"]
+    ]},
+    { id: "define", name: "Define", mode: "decide", items: [
+      ["todo", "Validated personas"],
+      ["todo", "Other journey maps"],
+      ["todo", "Checkout blueprint"],
+      ["todo", "MVP scope"]
+    ]},
+    { id: "develop", name: "Develop", mode: "explore", items: [
+      ["todo", "Sitemap"],
+      ["todo", "User flows"],
+      ["todo", "Wireframes"],
+      ["todo", "Concept tests"]
+    ]},
+    { id: "deliver", name: "Deliver", mode: "build", items: [
+      ["todo", "Hi-fi design"],
+      ["todo", "Prototype"],
+      ["todo", "Usability tests"],
+      ["todo", "Handoff"]
+    ]}
+  ],
+
+  problem: {
+    hmw: "How might we get a new rover owner from a Google search to a working FIX in under 5 minutes?",
+    concept: "A directory of RTK networks by region. Glopos networks: buy and get credentials at once. Others: link to the provider."
+  },
+
+  /* Not shown on the page right now */
+  metrics: [
+    ["Search → credentials", "< 5 min"],
+    ["Region pages in Google", "top 3"],
+    ["Listings with a price", "> 80%"]
+  ],
+
+  personas: [
+    { name: "Lukas · AT", role: "New rover owner", priority: "Primary",
+      situation: "Just bought a GNSS receiver, often a cheap one (Emlid, ArduSimple, a tractor guidance kit), and finds NTRIP confusing",
+      need: "“Which service works where I am, and how do I get it running today?”" },
+    { name: "Marta · CZ", role: "Professional surveyor or contractor", priority: "Secondary",
+      situation: "Knows RTK well, is moving to a new region or job, or is comparing on price and reliability",
+      need: "Coverage detail, number of stations, reliability, price per month or year, license terms" },
+    { name: "Jan · CZ", role: "Farmer or machine operator", priority: "Secondary",
+      situation: "Needs it on a tractor, usually on a phone, may not speak English",
+      need: "A simple yes or no on coverage, a clear price, setup steps for their brand of equipment" },
+    { name: "No full persona", role: "Reseller or dealer", priority: "Secondary",
+      situation: "Sells rovers and needs to tell customers where to get corrections",
+      need: "A link to send customers, maybe a referral scheme" },
+    { name: "Elena · HU", role: "Network operator", priority: "Supply side",
+      situation: "A Glopos client, or a prospect",
+      need: "Leads, an accurate listing, and being able to edit it" }
+  ],
+
+  /* Sections hidden from the page (data kept) */
+  show: { journey: false },
+
+  journey: {
+    phases: ["Unbox", "Search", "Compare", "Sign up", "Set up", "First FIX", "Renew"],
+    today:  [2, -1, -2, -2, -3, 3, 0],
+    target: [2, 1, 2, 2, 1, 3, 2],
+    todayTime: "~1 week",
+    targetTime: "< 5 min",
+    low: "Set up: credentials in hand, but “no data”, wrong mountpoint"
+  },
+
+  /* key: part of the main advantage */
+  opportunities: [
+    { pain: "Can't tell if my site is covered", opp: "Coverage check by location or address", impact: "High", effort: "Med" },
+    { pain: "Answers scattered across sites", opp: "One page per region, in local languages", impact: "High", effort: "Med" },
+    { pain: "Prices hidden behind login", opp: "Prices visible to everyone", impact: "High", effort: "Med" },
+    { pain: "Waiting for approval", opp: "Instant checkout through the Glopos API", impact: "High", effort: "High", key: true },
+    { pain: "Rover set-up fails", opp: "Device setup guide + connection check", impact: "High", effort: "High", key: true },
+    { pain: "Operators can't fix their data", opp: "Claim and edit your listing (later)", impact: "Med", effort: "Med" }
+  ],
+
+  /* status: open | proposed | agreed ; blocking: decides if the 5-min target is possible */
+  decisions: [
+    { id: "D1",  q: "Glopos-branded, or a neutral directory?", proposal: "Neutral tone; mention Glopos and link to it (PO, 3 Dec)", owner: "PO", status: "agreed" },
+    { id: "D2",  q: "Where does checkout happen?", proposal: "On the marketplace, with a Stripe paywall (mocked in design) (PO, 3 Dec)", owner: "PO + Tech", status: "agreed", blocking: true },
+    { id: "D3",  q: "Where does coverage data come from?", proposal: "Glopos stations + public data", owner: "PO + Tech", status: "open" },
+    { id: "D4",  q: "Show prices for non-Glopos networks?", proposal: "Yes, with “last checked” date", owner: "PO", status: "open" },
+    { id: "D5",  q: "Rank Glopos networks first?", proposal: "Group by type: Glopos clients, then external providers (PO, 3 Dec)", owner: "PO", status: "agreed" },
+    { id: "D6",  q: "Launch regions and languages?", proposal: "CZ, SK, AT, DE · EN, CS, DE", owner: "PO", status: "open" },
+    { id: "D7",  q: "Operators edit their listings?", proposal: "Later; plan data model now", owner: "PO", status: "open" },
+    { id: "D8",  q: "Credits as well as subscriptions?", proposal: "Both. A provider offers subscriptions (several, each with a fixed period from Glopos), credit packs, or both; each type has its own workflow (3 Dec, to confirm with PO)", owner: "PO", status: "proposed" },
+    { id: "D9",  q: "After activation: credentials on screen, or only by email?", proposal: "Glopos login by email; the page shows the next steps", owner: "PO + Tech", status: "proposed" },
+    { id: "D10", q: "Do plans renew automatically?", proposal: "To confirm with Glopos", owner: "PO + Tech", status: "open" },
+    { id: "D11", q: "Credits: how long are they valid, and what does one credit equal?", proposal: "Placeholder in the design: fixed packs, valid 12 months after purchase, credit unit not stated. To confirm with Glopos", owner: "PO + Tech", status: "open" },
+    { id: "D12", q: "Subscription tiers: what are they called and what does each include?", proposal: "Placeholder in the design: Basic, Standard, Pro, differing by number of devices and support; each tier has one fixed period. Real tiers come from each provider's Glopos setup", owner: "PO + Tech", status: "open" },
+  ],
+
+  /* Hidden by default (collapsed at the bottom) */
+  competitors: [
+    "RTKfix console: list + map, but prices behind login, map and list on separate pages, internal jargon",
+    "RTKfix pricing: a pricing table with monthly and yearly subscriptions, or credits per day (e.g. “374 credits per day”); prices and checkout only after login"
+  ],
+  log: [
+    ["2026-11-02", "Kick-off framing: users, goals, pain points, open questions"],
+    ["2026-11-02", "Proto-personas created → personas.md"],
+    ["2026-11-02", "Journey map for Lukas → journey-map-lukas.md"],
+    ["2026-11-02", "Overview page created"],
+    ["2026-11-02", "Overview simplified: personas as table, less text, log hidden"],
+    ["2026-11-02", "Personas labelled by role, ages removed, journey hidden"],
+    ["2026-11-02", "Persona table: situation + main need; reseller/dealer row added"],
+    ["2026-11-02", "Success metrics removed from the problem section"],
+    ["2026-11-02", "Removed decisions D2, D4, D5, D6, D14"],
+    ["2026-11-02", "Decisions renumbered D1–D9"],
+    ["2026-11-02", "Effort column removed from opportunities"],
+    ["2026-11-02", "Owner column removed from decisions"],
+    ["2026-11-02", "Removed 'Journey map: Lukas' and 'User interviews' from Discover"],
+    ["2026-11-02", "Persona names and countries hidden"],
+    ["2026-11-02", "Removed pain points: jargon/licences, surprise renewals"],
+    ["2026-11-03", "Removed decisions on operator approval and business model; renumbered D1–D7"],
+    ["2026-11-03", "Critique fixes: decisions moved to top (blocking first), tag colours given one meaning each, contrast raised"],
+    ["2026-11-20", "Static clone of gnssmissionplanning.com built for a UX/UI audit → clone/gnss-mission-planning/"],
+    ["2026-11-20", "UX/UI audit of GNSS Mission Planning: top issues are no verdict, inputs hidden in Settings, cramped skyplot → audit-gnss-mission-planning.md"],
+    ["2026-11-20", "12 main audit findings pinned on the clone → clone/gnss-mission-planning/annotated.html"],
+    ["2026-11-20", "Design critique of GNSS Mission Planning: 23/36 (Acceptable); top issues confirm the audit: no verdict, buried date/location, oversized map"],
+    ["2026-11-23", "Improved GNSS Mission Planning prototype with all audit/critique issues fixed (28 decisions at the time) → clone/gnss-mission-planning/improved.html, compare.html, redesign-log-gnss-mission-planning.md"],
+    ["2026-11-24", "Improved prototype: verdict banner removed at PO request; weak times still marked on the slider (26 decisions)"],
+    ["2026-11-24", "Improved prototype: green/red status strip under the slider removed at PO request; weak times shown only in the charts and table (25 decisions)"],
+    ["2026-11-24", "Improved prototype: PDOP limit and minimum-satellites lines removed from the day charts at PO request"],
+    ["2026-11-24", "Improved prototype: original chart legend restored at PO request; over-limit colour strengthened to 3:1 contrast"],
+    ["2026-11-24", "Improved prototype: satellites chart styled like the original (bright outline, 55% fill)"],
+    ["2026-11-24", "Improved prototype: settings button renamed back to “Settings” with the original gear icon"],
+    ["2026-11-24", "Improved prototype: original alpha notice row restored above the plan fields; header badge removed (24 decisions)"],
+    ["2026-11-24", "Improved prototype captured into Figma file “Mission planning”, Page 1, next to the annotated original screenshots"],
+    ["2026-11-24", "Improved prototype: map opens in World view by default; Figma frame re-captured with World active"],
+    ["2026-11-24", "Figma frame re-captured at 1920 px; on wide screens the skyplot grows and the world map fits the map width"],
+    ["2026-11-24", "Figma: Info popover component + 3 info-hover frames (DOP, Satellites in use, Space weather); help now also opens on hover in the prototype"],
+    ["2026-11-24", "Figma: frame with the Receiver location dialog open (1920 px), next to the main frame"],
+    ["2026-11-24", "Improved prototype: custom date picker in the site style (calendar popover, keyboard support); Figma: picker popover + full frame with it open"],
+    ["2026-11-24", "Improved prototype: date field opens a Date & time dialog (date, time, time zone, day start); time settings moved out of Settings; Figma dialog + full frame replace the date popover"],
+    ["2026-11-24", "Date & time dialog refined with PO (clock + hour/minute picker, single time-zone list, flat calendar, prominent Selected summary); only the dialog pushed to Figma, full-screen copy removed"],
+    ["2026-11-24", "Figma: layers in the main frame and both dialogs renamed to the “Type – Name” convention (≈1,000 layers, no generic Container names left)"],
+    ["2026-11-30", "Dark mode removed: page is always light"],
+    ["2026-11-30", "Product name now spelled Glopos throughout"],
+    ["2026-12-01", "Preview button added: clickable sketch of the marketplace (sketch.html), 5 screens with dummy data"],
+    ["2026-12-01", "Sketch redesigned around a real map (coverage areas next to the list, hover-linked), also on the search and network screens"],
+    ["2026-12-01", "Sketch map zoomed out with 18 blue coverage zones (AT, CZ, SK, DE states); clicking a zone opens the networks panel on the right"],
+    ["2026-12-01", "Sketch zones are now whole countries (18, incl. India, South Africa, Morocco, Argentina, Canada) on a world map; each country has its own network(s)"],
+    ["2026-12-01", "Sketch switched to a dark theme (dark map, lighter blue zones); the overview stays light"],
+    ["2026-12-01", "Sketch: light/dark switch in the toolbar (dark by default, choice remembered)"],
+    ["2026-12-01", "Sketch map panel grouped into “Buy here” and “Buy on the provider's site”; D5 proposal changed to Yes"],
+    ["2026-12-01", "Sketch map panel redesigned: location as title, coverage silhouettes, larger prices, highlighted Buy group"],
+    ["2026-12-01", "Sketch: “Buy” renamed “Activate”, “Covered here” removed, “View network details” added; network page shows RTKfix-style specs"],
+    ["2026-12-01", "Sketch list: details link replaced by an info icon next to the network name; button moved onto the spec line"],
+    ["2026-12-01", "Sketch: plan step (subscription vs credits), payment step, and a done step showing how long access lasts; decision D8 added"],
+    ["2026-12-01", "Sketch: Map / List switch (Map is the default); the list has search and country filters"],
+    ["2026-12-01", "Sketch: Option 2 for Browse (card grid beside the map, as on Airbnb and Zillow), switchable with Option 1 in the toolbar"],
+    ["2026-12-01", "Sketch copy rewritten for clarity: specific buttons, empty states, success messages"],
+    ["2026-12-03", "PO interview summarised in po-interview.md: D1, D2 and D5 agreed; D8 narrowed to credits; D9 and D10 added"],
+    ["2026-12-03", "Sketch updated to the interview: landing with one call to action and a country list, direct links to the map, plans per provider with fixed periods, mocked Stripe payment, login sent by email"],
+    ["2026-12-03", "Moodboard received (Figma) and read: docs/moodboard-notes.md; design direction: premium, technical, rounded, soft shadows"],
+    ["2026-12-03", "Plans: a provider can offer subscriptions, credit packs or both (D8 proposed, D11 added); live preview has tabs on the provider page and a separate plan, payment and done workflow for each"],
+    ["2026-12-03", "Subscriptions differ by tier (name and features), each tier with one fixed period; shown as rows on the provider page; tier names and features are placeholders (D12 added)"],
+    ["2026-12-03", "Live preview: colour scheme switcher added (Glopos orange, Modern Minimal blue, Vercel, Claude, Sage Garden from 21st.dev); orange stays the default brand look. Dark mode tried and removed; light only"],
+    ["2026-12-04", "Live preview: landing page leaves with a short animation. On \"Find providers\" or a country click the title and search fold away, the map grows and zooms into the country, then the page changes (skipped for reduced motion). Browse continues it: its title and Map/List switch unfold in and the provider panel follows after 0.25 s instead of 0.55 s. Browse list groups now hug a few cards or fill the row; landing map keeps a minimum height on laptops"],
+    ["2026-12-03", "Live preview: provider page, payment and success pages made less plain. Provider page now shows details and coverage first, then a tinted \"Choose your plan\" block with large plan cards and full-width Activate buttons; payment has a flag header, a highlighted plan and price in the summary and a Stripe note; success has a check-mark banner"]
+  ]
+};
+
+/* =====================================================================
+   RENDERING
+   ===================================================================== */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/* Colour meanings: orange = blocking / needs attention only; amber = proposed; green = agreed */
+const STATUS = { open: ["t-open", "Open"], proposed: ["t-float", "Proposed"], agreed: ["t-fix", "Agreed"] };
+const tag = (cls, text) => `<span class="tag ${cls}">${esc(text)}</span>`;
+const level = l => `<span class="${l === "High" ? "lvl-high" : "muted"}">${esc(l === "Med" ? "Medium" : l)}</span>`;
+
+function diamond() {
+  const cur = DATA.stages.findIndex(s => s.id === DATA.currentStage);
+  const halves = [
+    "20,80 210,14 210,146", "210,14 400,80 210,146",
+    "400,80 590,14 590,146", "590,14 780,80 590,146"
+  ];
+  const cx = [148, 272, 528, 652];
+  const fill = i => i < cur ? "var(--fix-soft)" : i === cur ? "var(--signal-soft)" : "transparent";
+  const pct = st => Math.round(100 * st.items.filter(i => i[0] === "done").length / st.items.length);
+  return `<svg class="dd-svg" viewBox="0 0 800 196" role="img" aria-label="Double diamond. Current stage: ${DATA.stages[cur].name}">
+    ${halves.map((p, i) => `<polygon points="${p}" fill="${fill(i)}"/>`).join("")}
+    <path d="M20 80 L210 14 L400 80 L590 14 L780 80 L590 146 L400 80 L210 146 Z" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+    <path d="M210 14 V146 M590 14 V146" stroke="var(--rule)" stroke-dasharray="3 4"/>
+    <g transform="translate(${cx[cur]} 80)" style="color:var(--signal)">
+      <circle class="target-ring" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <circle r="9" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/>
+      <circle r="2.5" fill="currentColor"/>
+      <path d="M0 -17 V-11 M0 11 V17 M-17 0 H-11 M11 0 H17" stroke="currentColor" stroke-width="1.5"/>
+    </g>
+    ${DATA.stages.map((st, i) => {
+      const x = [115, 305, 495, 685][i];
+      return `<text class="lbl" x="${x}" y="174" text-anchor="middle">${st.name}</text>
+        <text class="sub" x="${x}" y="191" text-anchor="middle">${st.mode} · ${pct(st)}%</text>`;
+    }).join("")}
+  </svg>`;
+}
+
+function emotion() {
+  const j = DATA.journey, n = j.phases.length;
+  const W = 900, H = 240, pl = 36, pr = 36, top = 18, bot = 50;
+  const x = i => pl + i * (W - pl - pr) / (n - 1);
+  const y = v => top + (3 - v) / 6 * (H - top - bot);
+  const low = j.today.indexOf(Math.min(...j.today));
+  const line = (vals, color, dash) =>
+    `<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" ${dash ? 'stroke-dasharray="7 5"' : ""} points="${vals.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>` +
+    vals.map((v, i) => dash
+      ? `<rect x="${x(i) - 4}" y="${y(v) - 4}" width="8" height="8" fill="${color}"/>`
+      : `<circle cx="${x(i)}" cy="${y(v)}" r="${i === low ? 7 : 4.5}" fill="${color}"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="display:block;width:100%;height:auto" role="img" aria-label="Emotion curve, today vs with marketplace">
+    <line x1="${pl}" x2="${W - pr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--rule)" stroke-dasharray="3 4"/>
+    ${line(j.target, "var(--fix)", true)}
+    ${line(j.today, "var(--signal)", false)}
+    ${j.phases.map((p, i) => `<text x="${x(i)}" y="${H - 18}" text-anchor="middle" style="font:${i === low ? 600 : 400} 13px var(--body);fill:${i === low ? "var(--signal)" : "var(--slate)"}">${esc(p)}</text>`).join("")}
+  </svg>`;
+}
+
+function render() {
+  const d = DATA;
+  const cur = d.stages.find(s => s.id === d.currentStage);
+  const open = d.decisions.filter(x => x.status !== "agreed").length;
+  const blocking = d.decisions.filter(x => x.blocking && x.status !== "agreed").length;
+  const isBlocking = x => x.blocking && x.status !== "agreed" ? 0 : 1;
+  const decisions = d.decisions.slice().sort((a, b) => isBlocking(a) - isBlocking(b));
+  const next = decisions.find(x => x.status !== "agreed");
+
+  document.getElementById("app").innerHTML = `
+  <section style="margin-top:0">
+    <h1>RTK Marketplace</h1>
+    <p class="lede">Help rover owners find a correction network for their region, and activate it in minutes. <strong>We're in ${cur.name}: ${open} decisions need the product owner before we design.</strong></p>
+    <div class="status">
+      <span>Stage <b>${cur.name}</b></span>
+      <a href="#decisions">Open decisions <b>${open}</b></a>
+      <a href="#decisions">Blocking <b>${blocking}</b></a>
+      <span>Research <b>assumptions only</b></span>
+      <span>Updated <b>${d.updated}</b></span>
+    </div>
+  </section>
+
+  <section id="decisions">
+    <h2>Decisions needed</h2>
+    <div class="sheet tw">
+      <table>
+        <thead><tr><th scope="col">ID</th><th scope="col">Question</th><th scope="col">Our proposal</th><th scope="col">Status</th></tr></thead>
+        <tbody>${decisions.map(x => `<tr class="${x.blocking && x.status !== "agreed" ? "blocking" : ""}">
+          <td class="id">${x.id}</td>
+          <td>${esc(x.q)} ${x.blocking && x.status !== "agreed" ? tag("t-signal", "Blocking") : ""}</td>
+          <td class="muted">${esc(x.proposal)}</td>
+          <td>${tag(STATUS[x.status]?.[0] || "t-none", STATUS[x.status]?.[1] || x.status)}</td>
+        </tr>`).join("")}</tbody>
+      </table>
+    </div>
+    ${next ? `<p class="next"><b>Start with ${next.id}</b> (${esc(next.q)})${next.blocking ? ". It is blocking: the answer decides whether the 5-minute target is possible." : "."}</p>` : ""}
+  </section>
+
+  <section id="progress">
+    <h2>Where we are</h2>
+    <div class="sheet">
+      <div style="padding:20px 20px 4px">${diamond()}</div>
+      <div class="stages">
+        ${d.stages.map(st => `<div class="stage ${st.id === d.currentStage ? "now" : ""}">
+          <h3><span>${st.name}</span><span>${st.items.filter(i => i[0] === "done").length}/${st.items.length}</span></h3>
+          <ul>${st.items.map(([s, t]) => `<li class="${s}">${s === "now" && /decision/i.test(t) ? `<a href="#decisions">${esc(t)}</a>` : esc(t)}</li>`).join("")}</ul>
+        </div>`).join("")}
+      </div>
+    </div>
+  </section>
+
+  <section id="problem">
+    <h2>The problem</h2>
+    <div class="sheet hmw" style="grid-template-columns:1fr">
+      <div><q>${esc(d.problem.hmw)}</q><p>${esc(d.problem.concept)}</p></div>
+    </div>
+  </section>
+
+  <section id="personas">
+    <h2>Who it's for</h2>
+    <div class="sheet tw">
+      <table>
+        <thead><tr><th>Persona</th><th>Priority</th><th>Situation</th><th>Main need</th></tr></thead>
+        <tbody>${d.personas.map(p => `<tr class="${p.priority === "Primary" ? "primary" : ""}">
+          <td class="name">${esc(p.role)}</td>
+          <td>${tag(p.priority === "Primary" ? "t-strong" : "t-none", p.priority)}</td>
+          <td class="muted">${esc(p.situation)}</td>
+          <td>${esc(p.need)}</td>
+        </tr>`).join("")}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="journey" ${d.show.journey ? "" : "hidden"}>
+    <h2>Lukas's journey</h2>
+    <div class="sheet journey">
+      <div class="legend"><span class="a">Today · ${esc(d.journey.todayTime)}</span><span class="b">With marketplace · ${esc(d.journey.targetTime)}</span></div>
+      ${emotion()}
+    </div>
+    <div class="journey-note"><span><b>Lowest point.</b> ${esc(d.journey.low)}</span></div>
+  </section>
+
+  <section id="opportunities">
+    <h2>Pain points → opportunities</h2>
+    <div class="sheet tw">
+      <table>
+        <thead><tr><th>Pain point</th><th>Opportunity</th><th>Impact</th></tr></thead>
+        <tbody>${d.opportunities.map(o => `<tr>
+          <td class="muted">${esc(o.pain)}</td>
+          <td>${esc(o.opp)} ${o.key ? tag("t-strong", "Key") : ""}</td>
+          <td>${level(o.impact)}</td>
+        </tr>`).join("")}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <details>
+    <summary>Notes and change log</summary>
+    <h3>Competitors</h3>
+    <ul>${d.competitors.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
+    <h3>Change log</h3>
+    <ul>${d.log.slice().reverse().map(([dt, t]) => `<li>${dt} · ${esc(t)}</li>`).join("")}</ul>
+    <h3>Source files</h3>
+    <ul><li><a href="personas.md">personas.md</a></li><li><a href="journey-map-lukas.md">journey-map-lukas.md</a></li></ul>
+  </details>`;
+}
+render();
+</script>
+</body>
+</html>

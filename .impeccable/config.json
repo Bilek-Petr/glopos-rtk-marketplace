@@ -1,0 +1,77 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-03T08:16:44.684Z",
+        "reason": "User asked for an easier-to-read font on this personal working page (2026-11-02); Inter chosen for readability and kept since"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "clone/gnss-mission-planning/index.html"
+        ],
+        "createdAt": "2026-11-20T13:47:33.013Z",
+        "reason": "1:1 clone of a third-party site captured for a UX audit; styles must match the original, findings belong in the audit"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "clone/gnss-mission-planning/index.html"
+        ],
+        "createdAt": "2026-11-20T13:47:33.210Z",
+        "reason": "1:1 clone of a third-party site captured for a UX audit; styles must match the original, findings belong in the audit"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "clone/gnss-mission-planning/index.html"
+        ],
+        "createdAt": "2026-11-20T13:47:33.388Z",
+        "reason": "1:1 clone of a third-party site captured for a UX audit; styles must match the original, findings belong in the audit"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "clone/gnss-mission-planning/improved.html"
+        ],
+        "createdAt": "2026-11-23T13:54:47.044Z",
+        "reason": "Claude triage: MapLibre vendor CSS for the geolocate dot (.maplibregl-user-location-dot), never rendered on this page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "clone/gnss-mission-planning/improved.html"
+        ],
+        "createdAt": "2026-11-23T13:54:47.494Z",
+        "reason": "Claude triage: map card is intentionally full-bleed (padding 0) so the map fills it; text overlays are inset .75rem"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "clone/gnss-mission-planning/improved.html"
+        ],
+        "createdAt": "2026-11-24T07:37:39.435Z",
+        "reason": "User asked to keep the original alpha banner row (2026-11-24); its 4px left border is the original's styling"
+      },
+      {
+        "rule": "monotonous-spacing",
+        "value": "*",
+        "files": [
+          "docs/sketch.html"
+        ],
+        "createdAt": "2026-12-01T09:17:58.645Z",
+        "reason": "Spacing follows the 8px system the user asked for (2026-12-01); the 4px half-step is used for tight related-item gaps, so the repeat is intentional"
+      }
+    ]
+  }
+}

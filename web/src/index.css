@@ -1,0 +1,50 @@
+@import "@fontsource-variable/public-sans";
+@import "flag-icons/css/flag-icons.min.css";
+@import "./themes.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 20% 96%;
+    --foreground: 180 12% 8%;
+    --card: 0 0% 100%;
+    --card-foreground: 180 12% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 180 12% 8%;
+    --primary: 14.6 100% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 20% 93%;
+    --secondary-foreground: 180 12% 8%;
+    --muted: 210 20% 93%;
+    --muted-foreground: 207 11% 40%;
+    --accent: 13.3 100% 96.5%;
+    --accent-foreground: 14 90% 28%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 206 18% 91%;
+    --input: 207 12% 55%;
+    --ring: 14 100% 38%;
+    --accent-text: 14 100% 38%;
+    --land: 206 19% 89%;
+    --radius: 1rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-body text-foreground antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}

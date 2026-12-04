@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Original vs Improved</title>
+<style>
+  :root { color-scheme: dark; --bg: #0b0e14; --panel: #131720; --line: #262c3a; --fg: #e5e8ee; --muted: #9ea6b6; --accent: #2b7fff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; height: 100vh; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 1rem; padding: .625rem 1rem; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 1rem; margin: 0; font-weight: 600; }
+  header p { margin: 0; color: var(--muted); font-size: .8125rem; flex: 1; min-width: 14rem; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: .5rem; padding: .1875rem; gap: .125rem; }
+  .seg button { min-height: 2rem; padding: 0 .75rem; border: 0; border-radius: .375rem; background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+  .seg button[aria-pressed=true] { background: var(--line); color: var(--fg); }
+  label.sync { display: inline-flex; align-items: center; gap: .375rem; color: var(--muted); font-size: .8125rem; }
+  main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); min-height: 0; }
+  .pane { background: var(--bg); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .pane h2 { margin: 0; padding: .5rem .875rem; font-size: .8125rem; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: .5rem; }
+  .pane h2 a { color: #6aa6ff; font-weight: 500; }
+  .frame-box { flex: 1; position: relative; overflow: hidden; }
+  iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: var(--bg); }
+  @media (width <= 800px) { main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Original vs improved</h1>
+  <p>Both pages render at the chosen width and are scaled to fit. Left shows the audit pins; right has “What changed” with every decision.</p>
+  <div class="seg" role="group" aria-label="Page width">
+    <button type="button" data-w="1440" aria-pressed="true">Desktop 1440</button>
+    <button type="button" data-w="390" aria-pressed="false">Phone 390</button>
+  </div>
+  <label class="sync"><input type="checkbox" id="sync" checked> Scroll together</label>
+</header>
+<main>
+  <section class="pane"><h2><span>Original (clone with audit pins)</span><a href="annotated.html" target="_blank" rel="noopener">Open ↗</a></h2><div class="frame-box"><iframe id="left" src="annotated.html" title="Original with audit pins"></iframe></div></section>
+  <section class="pane"><h2><span>Improved</span><a href="improved.html" target="_blank" rel="noopener">Open ↗</a></h2><div class="frame-box"><iframe id="right" src="improved.html" title="Improved version"></iframe></div></section>
+</main>
+<script>
+  var W = 1440, frames = [document.getElementById("left"), document.getElementById("right")];
+  function fit() {
+    frames.forEach(function (f) {
+      var box = f.parentElement, s = Math.min(1, box.clientWidth / W);
+      f.style.width = W + "px"; f.style.height = (box.clientHeight / s) + "px"; f.style.transform = "scale(" + s + ")";
+    });
+  }
+  document.querySelectorAll("[data-w]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      W = +b.getAttribute("data-w");
+      document.querySelectorAll("[data-w]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      fit();
+    });
+  });
+  window.addEventListener("resize", fit); fit();
+  // scroll sync by proportion (same-origin frames)
+  var lock = false;
+  frames.forEach(function (f, i) {
+    f.addEventListener("load", function () {
+      f.contentWindow.addEventListener("scroll", function () {
+        if (!document.getElementById("sync").checked || lock) return;
+        var a = f.contentWindow, b = frames[1 - i].contentWindow;
+        var p = a.scrollY / Math.max(1, a.document.documentElement.scrollHeight - a.innerHeight);
+        lock = true; b.scrollTo(0, p * (b.document.documentElement.scrollHeight - b.innerHeight));
+        requestAnimationFrame(function () { lock = false; });
+      });
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "modern-minimal",
+    "name": "Modern Minimal",
+    "note": "Blue call to action",
+    "light": {
+      "bg": "0.0 0.0% 100.0%",
+      "card": "0.0 0.0% 100.0%",
+      "primary": "217.2 91.2% 59.8%"
+    }
+  },
+  {
+    "id": "vercel",
+    "name": "Vercel",
+    "note": "Black and white",
+    "light": {
+      "bg": "0.0 0.0% 98.7%",
+      "card": "0.0 0.0% 100.0%",
+      "primary": "0.0 0.0% 0.0%"
+    }
+  },
+  {
+    "id": "claude",
+    "name": "Claude",
+    "note": "Warm clay",
+    "light": {
+      "bg": "48.0 33.4% 97.1%",
+      "card": "48.0 33.4% 97.1%",
+      "primary": "15.1 55.5% 52.3%"
+    }
+  },
+  {
+    "id": "sage-garden",
+    "name": "Sage Garden",
+    "note": "Soft green",
+    "light": {
+      "bg": "45.0 22.2% 96.5%",
+      "card": "0.0 0.0% 100.0%",
+      "primary": "138.0 8.3% 52.6%"
+    }
+  }
+]
