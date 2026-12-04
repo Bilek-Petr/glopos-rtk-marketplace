@@ -149,7 +149,7 @@ details h3 { font: 600 13px var(--body); color: var(--faint); margin: 20px 0 0; 
    DATA: edit this object to update the page. Rendering code is below.
    ===================================================================== */
 const DATA = {
-  updated: "2026-12-03",
+  updated: "2026-12-04",
   currentStage: "discover",
 
   /* item status: done | now | todo */
@@ -318,6 +318,7 @@ const DATA = {
     ["2026-12-03", "Plans: a provider can offer subscriptions, credit packs or both (D8 proposed, D11 added); live preview has tabs on the provider page and a separate plan, payment and done workflow for each"],
     ["2026-12-03", "Subscriptions differ by tier (name and features), each tier with one fixed period; shown as rows on the provider page; tier names and features are placeholders (D12 added)"],
     ["2026-12-03", "Live preview: colour scheme switcher added (Glopos orange, Modern Minimal blue, Vercel, Claude, Sage Garden from 21st.dev); orange stays the default brand look. Dark mode tried and removed; light only"],
+    ["2026-12-04", "Live preview: the colour scheme switcher now offers only Modern Minimal (blue, the new default) and Glopos (orange); Vercel, Claude and Sage Garden were removed. Built app is published from docs/app via GitHub Pages"],
     ["2026-12-04", "Live preview: landing page leaves with a short animation. On \"Find providers\" or a country click the title and search fold away, the map grows and zooms into the country, then the page changes (skipped for reduced motion). Browse continues it: its title and Map/List switch unfold in and the provider panel follows after 0.25 s instead of 0.55 s. Browse list groups now hug a few cards or fill the row; landing map keeps a minimum height on laptops"],
     ["2026-12-03", "Live preview: provider page, payment and success pages made less plain. Provider page now shows details and coverage first, then a tinted \"Choose your plan\" block with large plan cards and full-width Activate buttons; payment has a flag header, a highlighted plan and price in the summary and a Stripe note; success has a check-mark banner"]
   ]

@@ -6,18 +6,19 @@ import { cn } from "@/lib/utils";
 const GLOPOS = {
   id: "glopos",
   name: "Glopos",
-  note: "Orange, the default",
+  note: "Orange",
   light: { bg: "210 20% 96%", card: "0 0% 100%", primary: "14.6 100% 50%" },
 };
-const THEMES = [GLOPOS, ...themeList];
+const DEFAULT = "modern-minimal";
+const THEMES = [...themeList, GLOPOS]; // Modern Minimal (blue) is the default
 const KEY = "rtk-appearance";
 
 function read(): string {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "{}");
-    return THEMES.some((t) => t.id === s.theme) ? s.theme : "glopos";
+    return THEMES.some((t) => t.id === s.theme) ? s.theme : DEFAULT;
   } catch {
-    return "glopos";
+    return DEFAULT;
   }
 }
 

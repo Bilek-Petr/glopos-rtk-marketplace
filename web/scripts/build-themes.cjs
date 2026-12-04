@@ -6,9 +6,6 @@ const fs = require("fs");
 
 const THEMES = [
   ["modern-minimal", "Modern Minimal", "Blue call to action"],
-  ["vercel", "Vercel", "Black and white"],
-  ["claude", "Claude", "Warm clay"],
-  ["sage-garden", "Sage Garden", "Soft green"],
 ];
 
 function oklchToHsl(str) {
